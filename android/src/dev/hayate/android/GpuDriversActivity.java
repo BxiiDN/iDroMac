@@ -33,12 +33,14 @@ public final class GpuDriversActivity extends Activity {
 
     private Machines.Mac mac;
     private GpuDrivers.GpuInfo gpu;
+    private DeviceInfo info;
     private Ui.Page page;
     private LinearLayout installedSec;
     private LinearLayout onlineSec;
     private TextView onlineStatus;
     private TextView refreshBtn;
     private LinearLayout warnBox;
+    private LinearLayout findBox;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -52,6 +54,10 @@ public final class GpuDriversActivity extends Activity {
         warnBox = new LinearLayout(this);
         warnBox.setOrientation(LinearLayout.VERTICAL);
         col.addView(warnBox);
+
+        findBox = new LinearLayout(this);
+        findBox.setOrientation(LinearLayout.VERTICAL);
+        col.addView(findBox);
 
         // Installed drivers section
         LinearLayout instHead = sectionHeader(getString(R.string.gpu_section_installed));
@@ -75,11 +81,15 @@ public final class GpuDriversActivity extends Activity {
         col.addView(onlineStatus);
 
         refreshInstalled();
+        showFinder();
         io.execute(() -> {
             GpuDrivers.GpuInfo detected = GpuDrivers.detectGpu();
+            DeviceInfo device = DeviceInfo.read(this);
             main.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 gpu = detected;
+                info = device;
+                showFinder();
                 if (page.subtitleView != null) {
                     page.subtitleView.setText(gpu.deviceName + " · Vulkan " + gpu.apiVersion);
                 }
@@ -104,6 +114,127 @@ public final class GpuDriversActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Ui.styleWindow(this, Ui.PAGE);
+        if (DriverFinder.last != null) DriverFinder.last.show(this::finderChanged);
+        showFinder();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (DriverFinder.last != null) DriverFinder.last.show(null);
+    }
+
+    // ---- The best driver for this device (DriverFinder) ----
+
+    private void find() {
+        if (DriverFinder.busy(this)) {
+            Ui.dialog(this, getString(R.string.gpu_find_title), getString(R.string.gpu_find_busy), getString(R.string.dialog_ok), 0, null, null);
+            return;
+        }
+        DriverFinder.start(this, mac != null ? mac.dir : null).show(this::finderChanged);
+        showFinder();
+    }
+
+    private void finderChanged() {
+        if (isFinishing() || isDestroyed()) return;
+        showFinder();
+        if (!DriverFinder.last.done) return;
+        reload();
+        loadOnline(false); // some of it is installed now
+    }
+
+    /** The Mac's settings and the drivers may be others now. */
+    private void reload() {
+        if (mac != null) mac = Machines.load(this, mac.dir);
+        refreshInstalled();
+    }
+
+    private void showFinder() {
+        DriverFinder f = DriverFinder.last;
+        boolean going = f != null && !f.done;
+        findBox.setKeepScreenOn(going);
+        findBox.removeAllViews();
+        LinearLayout card = Ui.card(this);
+        card.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        boolean found = f != null && f.done && f.best != null;
+        TextView title = Ui.text(this, !found ? getString(R.string.gpu_find_title) : getString(f.kept ? R.string.gpu_find_kept : R.string.gpu_find_best, f.best.title), 18, Ui.TEXT);
+        title.setTypeface(Ui.medium());
+        card.addView(title);
+        String say = f == null ? getString(R.string.gpu_find_note) : going ? now(f) : f.stopped ? getString(R.string.gpu_find_note)
+            : f.busy ? getString(R.string.gpu_find_busy) : !found ? getString(R.string.gpu_find_none) : found(f);
+        if (f != null && f.done && f.offline && !f.stopped) say += "\n" + getString(R.string.gpu_find_offline);
+        TextView note = Ui.tnum(Ui.text(this, say, 14, Ui.DIM));
+        note.setPadding(0, Ui.dp(this, 4), 0, 0);
+        card.addView(note);
+        if (going) {
+            android.widget.ProgressBar bar = Ui.bar(this);
+            // Each driver a step of the bar, half of it the download.
+            int n = f.tries.size(), k = f.at == null ? 0 : f.tries.indexOf(f.at);
+            bar.setProgress(n == 0 ? 0 : (int) (1000 * (k + (f.percent >= 0 ? f.percent / 200f : 0.5f)) / n));
+            ((LinearLayout.LayoutParams) bar.getLayoutParams()).topMargin = Ui.dp(this, 14);
+            card.addView(bar);
+        }
+        if (f != null && !f.stopped) for (DriverFinder.Try t : new java.util.ArrayList<>(f.tries)) if (t.test != null || t.noDownload != null) card.addView(tried(t, found && t == f.best));
+        if (found) {
+            LinearLayout rows = new LinearLayout(this);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            rows.setPadding(0, Ui.dp(this, 12), 0, 0);
+            if (!f.set.isEmpty() && f.settings != null && info != null) {
+                info.driver = f.best.id.equals(GpuDrivers.SYSTEM) ? "" : f.best.title;
+                f.settings.rows(this, rows, info, false);
+            }
+            card.addView(rows);
+            TextView tip = Ui.text(this, getString(R.string.gpu_find_fps_note) + "\n\n" + f.settings.tip, 14, Ui.DIM);
+            tip.setPadding(0, Ui.dp(this, 10), 0, 0);
+            card.addView(tip);
+        }
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setPadding(0, Ui.dp(this, 12), 0, 0);
+        if (going) buttons.addView(Ui.pill(this, getString(R.string.gpu_find_stop), false, v -> {
+            f.stop();
+            v.setEnabled(false);
+            v.setAlpha(0.5f);
+        }));
+        else {
+            buttons.addView(Ui.pill(this, R.drawable.ic_gpu, getString(f == null || f.stopped ? R.string.gpu_find_go : R.string.gpu_find_again), !found, v -> find()));
+            if (found && f.canUndo()) buttons.addView(Ui.pill(this, getString(R.string.gpu_find_undo), false, v -> {
+                f.undo();
+                reload();
+                showFinder();
+                Toast.makeText(this, R.string.gpu_find_undone, Toast.LENGTH_SHORT).show();
+            }));
+        }
+        card.addView(buttons);
+        Ui.spacer(findBox, 8);
+        findBox.addView(card);
+    }
+
+    private String now(DriverFinder f) {
+        DriverFinder.Try t = f.at;
+        int p = f.percent;
+        return t == null ? getString(R.string.gpu_find_looking) : p >= 0 ? getString(R.string.gpu_find_loading, t.title, p) : getString(R.string.gpu_find_testing, t.title);
+    }
+
+    private String found(DriverFinder f) {
+        StringBuilder s = new StringBuilder();
+        if (!f.set.isEmpty()) s.append(getString(R.string.gpu_find_set, String.join(", ", f.set)));
+        for (String n : f.left) s.append(s.length() > 0 ? "\n" : "").append(getString(R.string.gpu_find_suspended, n));
+        return s.length() > 0 ? s.toString() : getString(R.string.gpu_find_next);
+    }
+
+    /** A driver that was tried, and how it did. */
+    private View tried(DriverFinder.Try t, boolean best) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, Ui.dp(this, 12), 0, 0);
+        TextView name = Ui.text(this, t.title, 16, Ui.TEXT);
+        row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        boolean ok = t.test != null && t.test.ok;
+        TextView how = Ui.badge(this, t.test != null ? t.test.words(this) : getString(R.string.gpu_find_no_download), best ? Ui.Tone.GREEN : ok ? Ui.Tone.BLUE : Ui.Tone.RED);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.leftMargin = Ui.dp(this, 10);
+        row.addView(how, p);
+        return row;
     }
 
     @Override
@@ -126,7 +257,7 @@ public final class GpuDriversActivity extends Activity {
             getString(R.string.settings_gpu_system_default),
             gpu == null ? "" : GpuDrivers.systemDriverTooOld()
                 ? gpu.deviceName + " · " + getString(R.string.vk_old_short, GpuDrivers.shortApi(gpu))
-                : gpu.deviceName,
+                : gpu.deviceName + tested(GpuDrivers.SYSTEM),
             defaultActive,
             false,
             v -> selectDriver(GpuDrivers.SYSTEM),
@@ -136,7 +267,7 @@ public final class GpuDriversActivity extends Activity {
         List<GpuDrivers.InstalledDriver> list = GpuDrivers.listInstalled(this);
         for (GpuDrivers.InstalledDriver d : list) {
             boolean active = d.id.equals(chosen);
-            String sub = d.libraryName + (d.author != null && !d.author.isEmpty() ? " · " + d.author : "");
+            String sub = d.libraryName + (d.author != null && !d.author.isEmpty() ? " · " + d.author : "") + tested(d.id);
             Ui.addRow(installedSec, driverRow(
                 d.displayTitle(),
                 sub,
@@ -146,6 +277,12 @@ public final class GpuDriversActivity extends Activity {
                 v -> confirmDelete(d)
             ));
         }
+    }
+
+    /** What is known of it, after the rest of its line. */
+    private String tested(String id) {
+        GpuTest t = GpuTest.of(this, id);
+        return GpuTest.troubled(this, id) ? " · " + getString(R.string.gpu_test_troubled) : t != null ? " · " + t.words(this) : "";
     }
 
     private View driverRow(String title, String sub, boolean active, boolean canDelete,

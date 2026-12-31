@@ -23,7 +23,7 @@ iDroMac runs Apple silicon macOS on Android phones and tablets. The app installs
 - **Suspend and resume**, larger disks, a Wi-Fi menu, typing copied text.
 - **iCloud Mail, Calendar and Contacts** in the Mac's own apps, added from the menu of the running Mac with an app-specific password. Signing in to an Apple Account in System Settings, and with it the App Store, iCloud Drive, Messages and FaceTime, does not work in this Mac.
 - **Touch** that is direct, native or like a trackpad, with two-finger scrolling.
-- **GPU drivers:** download or import Turnip in the app.
+- **GPU drivers:** the app tries the drivers that fit your GPU, checks that each one draws correctly, measures its speed, and sets your Macs up with the best. You can also download or import Turnip yourself.
 - **Seven languages:** English (the default), Indonesian, Japanese, Simplified Chinese, Thai, Hong Kong Chinese and Filipino. Change it in Settings. Native speakers have not checked the translations yet, so corrections are welcome.
 
 ![A suspended Mac, macOS 27, the Blossom theme and a running Mac](docs/images/launcher-lain.png)

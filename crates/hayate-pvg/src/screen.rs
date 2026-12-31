@@ -239,7 +239,10 @@ impl Screen {
         let display = Arc::new(Display { frame: Mutex::new(Frame::default()), wake: std::sync::Condvar::new() });
         {
             let (display, window) = (display.clone(), window.clone());
-            let _ = std::thread::Builder::new().name("hengevm.display".into()).spawn(move || display_thread(display, window));
+            let _ = std::thread::Builder::new().name("hengevm.display".into()).spawn(move || {
+                crate::cores::ahead();
+                display_thread(display, window)
+            });
         }
         Screen {
             width: 0,

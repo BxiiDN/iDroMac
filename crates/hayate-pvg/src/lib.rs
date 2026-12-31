@@ -24,6 +24,7 @@ pub mod pipeline;
 pub mod replay;
 pub mod screen;
 mod cores;
+mod driver_test;
 mod state;
 pub mod swapchain;
 
@@ -142,6 +143,7 @@ impl Worker {
         if let Some(where_) = cores::follow_guest() {
             log(&where_);
         }
+        cores::ahead();
         loop {
             // A command, or the waiter's word that the GPU finished something: no polling, and never
             // blocked on the GPU while a command could be recorded.
@@ -793,13 +795,8 @@ fn exec_from_old(a: &[u32]) -> Vec<u32> {
     out
 }
 
-/// `hv_pvg_metal_create`: a replayer on the system's Vulkan device, or NULL (pvg_lite then
-/// completes every command itself and nothing is drawn).
-#[unsafe(no_mangle)]
-pub extern "C" fn hv_pvg_metal_create(lite: *mut HvPvgLite) -> *mut Replayer {
-    if let Some(v) = std::env::var("HV_PVG_EARLY").ok().and_then(|v| v.parse().ok()) {
-        hv_pvg_metal_early(v);
-    }
+/// The Vulkan device a Mac draws with, as the settings in the environment ask for it. The driver test makes the same.
+fn device_options() -> DeviceOptions {
     let mut options = DeviceOptions::default();
     let cache = std::env::var("HV_PVG_VK_CACHE").unwrap_or_else(|_| "/data/local/tmp/henge/vkcache".into());
     options.shader_cache = ShaderCacheOptions::in_directory(cache);
@@ -854,9 +851,38 @@ pub extern "C" fn hv_pvg_metal_create(lite: *mut HvPvgLite) -> *mut Replayer {
         log(&format!("trying custom Vulkan loader: {loader_path}"));
         options.loader = Some(std::path::PathBuf::from(loader_path));
     }
+    options
+}
+
+/// `hv_pvg_driver_test`: whether the driver the environment names (as for a Mac) draws what macOS needs, and how fast, at
+/// `width` x `height` for about `ms` milliseconds. Calls `tell` with lines of "name=value" as they are known, so that what a
+/// crash cuts short is not lost.
+///
+/// # Safety
+/// `tell` can be called with `ctx` and a C string, on this thread, until this returns.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn hv_pvg_driver_test(width: u32, height: u32, ms: u32, tell: extern "C" fn(*mut std::ffi::c_void, *const std::ffi::c_char), ctx: *mut std::ffi::c_void) {
+    let mut say = |line: &str| {
+        if let Ok(l) = std::ffi::CString::new(line) {
+            tell(ctx, l.as_ptr());
+        }
+    };
+    let (w, h) = (width.clamp(64, 8192) as u64, height.clamp(64, 8192) as u64);
+    driver_test::run(&device_options(), w, h, std::time::Duration::from_millis(ms as u64), &mut say);
+}
+
+/// `hv_pvg_metal_create`: a replayer on the system's Vulkan device, or NULL (pvg_lite then
+/// completes every command itself and nothing is drawn).
+#[unsafe(no_mangle)]
+pub extern "C" fn hv_pvg_metal_create(lite: *mut HvPvgLite) -> *mut Replayer {
+    if let Some(v) = std::env::var("HV_PVG_EARLY").ok().and_then(|v| v.parse().ok()) {
+        hv_pvg_metal_early(v);
+    }
+    let mut options = device_options();
+    let custom_loader = options.loader.is_some();
     let device = match Device::system_default_with(&options) {
         Ok(d) => d,
-        Err(e) if custom_loader.is_some() => {
+        Err(e) if custom_loader => {
             log(&format!("custom Vulkan driver failed ({e}); falling back to system default"));
             options.loader = None;
             match Device::system_default_with(&options) {
@@ -915,6 +941,7 @@ pub extern "C" fn hv_pvg_metal_create(lite: *mut HvPvgLite) -> *mut Replayer {
     {
         let tx = tx.clone();
         let _ = thread::Builder::new().name("hengevm.gpuwait".into()).spawn(move || {
+            cores::ahead();
             while let Ok(cb) = wrx.recv() {
                 let _ = cb.wait_until_completed();
                 if tx.send(Job::GpuDone).is_err() {

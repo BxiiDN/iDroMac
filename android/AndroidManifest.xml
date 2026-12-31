@@ -127,6 +127,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="A virtual machine the user runs: its guest keeps running, and macOS is downloaded and installed on it, while another app is in front." />
         </service>
+        <!-- Tries GPU drivers: one may end the process it is loaded into, and only one can be loaded into each. -->
+        <service
+            android:name=".GpuTestService"
+            android:exported="false"
+            android:process=":gputest" />
         <service
             android:name=".InstallJob"
             android:exported="false"

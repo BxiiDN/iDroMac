@@ -86,6 +86,15 @@ final class ExitInfo {
             || e.getReason() == ApplicationExitInfo.REASON_SIGNALED && e.getStatus() == 9 && marked(c, e.getTimestamp()) == null;
     }
 
+    /** Whether the ":vm" process crashed in native code after `since` (ms), the last time it ended: the engine, or a GPU driver. */
+    static boolean crashedSince(Context c, long since) {
+        List<ApplicationExitInfo> l = vmExits(c, 1);
+        if (l.isEmpty() || l.get(0).getTimestamp() < since) return false;
+        ApplicationExitInfo e = l.get(0);
+        return e.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE
+            || e.getReason() == ApplicationExitInfo.REASON_SIGNALED && java.util.Arrays.asList(4, 6, 7, 8, 11).contains(e.getStatus()); // ILL ABRT BUS FPE SEGV
+    }
+
     /** The last end of the ":vm" process after `since` (ms), in the user's words, or null. */
     static String lastSince(Context c, long since) {
         List<ApplicationExitInfo> l = vmExits(c, 1);

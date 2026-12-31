@@ -8,6 +8,19 @@
 //! without them. The bound itself has to stay: macOS ends a GPU task that takes 10 s. So the compiles share the
 //! guest's cores instead.
 
+/// How much sooner than the guest's CPUs the threads that make and show a frame get a core (a nice value, as Android's own
+/// for display work): each runs for a moment only, but four busy guest CPUs on four cores had them wait their turn, and
+/// WindowServer with them. `HV_PVG_NICE` sets another; 0: as the others. Threads they start have the same.
+pub fn ahead() {
+    #[cfg(any(target_os = "android", target_os = "linux"))]
+    {
+        let nice = std::env::var("HV_PVG_NICE").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(-4).clamp(-10, 0);
+        if nice != 0 {
+            unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, nice) }; // this thread alone; refused: as it was
+        }
+    }
+}
+
 /// The cores faster than the slowest kind, from each one's highest clock (kHz, 0: unknown); none where there are not
 /// two of them (one kind of core, or clocks that cannot be read).
 fn faster(max_khz: &[u64]) -> Vec<usize> {

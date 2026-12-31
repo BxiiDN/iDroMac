@@ -22,7 +22,7 @@ iDroMac menjalankan macOS Apple silicon di HP dan tablet Android. macOS dipasang
 - **Penyiapan macOS dari aplikasi.** Bahasa, wilayah, dan akun dijawab sebelum Mac dinyalakan.
 - **Tangguhkan dan lanjutkan**, pembesaran disk, menu Wi-Fi dan Akun Apple, mengetik teks yang disalin.
 - **Sentuhan** langsung, asli, atau seperti trackpad, dengan gulir dua jari.
-- **Driver GPU** Turnip bisa diunduh atau diimpor dari aplikasi.
+- **Driver GPU.** Aplikasi mencoba driver yang cocok untuk GPU Anda, memeriksa apakah gambarnya benar, mengukur kecepatannya, lalu mengatur Mac dengan yang terbaik. Turnip juga bisa diunduh atau diimpor sendiri.
 - **Tujuh bahasa:** Inggris (bawaan), Indonesia, Jepang, Mandarin (sederhana), Thai, Mandarin Hong Kong, dan Filipina. Gantinya di Pengaturan. Terjemahannya belum diperiksa penutur asli, jadi koreksi sangat diterima.
 
 ![Mac ditangguhkan, macOS 27, tema Sakura, dan Mac yang berjalan](docs/images/launcher-lain.png)

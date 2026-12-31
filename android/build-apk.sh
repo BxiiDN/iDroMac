@@ -14,8 +14,8 @@ jar=$ANDROID_HOME/platforms/android-36/android.jar
 ndkbin=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
 lib=${HAYATE_LIB:-$repo/build/engine/libhayate.so}
 out=$repo/build/android-apk
-code=${HAYATE_VERSION_CODE:-22}
-name=${HAYATE_VERSION_NAME:-1.4.1}
+code=${HAYATE_VERSION_CODE:-23}
+name=${HAYATE_VERSION_NAME:-1.5.0}
 # iMacPad6's id and key: iDroMac is its next version, and Android keeps the installed Macs only for the same two.
 app_id=app.imacpad6.pipa
 

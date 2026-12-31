@@ -218,7 +218,7 @@ static void *adpf_thread(void *unused) {
     int32_t want[MAX_TIDS], held[MAX_TIDS];
     int nwant = 0, nheld = 0, cap = MAX_TIDS;
     int64_t last[MAX_TIDS];
-    int64_t next_scan = 0, t = now_ns(), before = t, reports = 0, late = 0;
+    int64_t next_scan = 0, t = now_ns(), before = t, reports = 0, late = 0, refused = 0;
     for (;;) {
         t += PERIOD_NS;
         struct timespec ts = {.tv_sec = t / 1000000000ll, .tv_nsec = t % 1000000000ll};
@@ -265,9 +265,10 @@ static void *adpf_thread(void *unused) {
                     for (int i = 0; i < nheld; i++) last[i] = cpu_ns(held[i]);
                     fprintf(stderr, "hayate: adpf session of %d threads\n", nheld);
                 } else {
-                    fprintf(stderr, "hayate: adpf: the device refuses a session\n");
+                    if (!refused++) fprintf(stderr, "hayate: adpf: the device refuses a session (asked again every 30 s)\n");
                     if (s) api.close(s), s = NULL;
-                    nheld = 0;
+                    nheld = nwant = 0;
+                    cap = MAX_TIDS; /* all of them again then: it may have refused for the moment alone */
                     next_scan = now + 30000000000ll;
                 }
             }

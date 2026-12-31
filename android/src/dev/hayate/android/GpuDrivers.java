@@ -247,6 +247,10 @@ final class GpuDrivers {
         Machines.prefs(c).edit().putString(DEFAULT_KEY, id).commit();
     }
 
+    static String chosenDefault(Context c) {
+        return Machines.prefs(c).getString(DEFAULT_KEY, "");
+    }
+
     /**
      * The driver a Mac draws with: the one it names while that is installed, else the one chosen before there was a Mac. With
      * neither, Android's own (""), unless that is known to be too old: then any that is installed, since the Mac's screen would
@@ -327,6 +331,7 @@ final class GpuDrivers {
     static boolean deleteDriver(Context c, String id) {
         if (id == null || id.isEmpty()) return false;
         File dir = new File(driversRoot(c), sanitizeId(id));
+        GpuTest.forget(c, id);
         return deleteRecursive(dir);
     }
 
@@ -708,7 +713,7 @@ final class GpuDrivers {
         c.setConnectTimeout(10_000);
         c.setReadTimeout(20_000);
         c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "iDroMac/1.1");
+        c.setRequestProperty("User-Agent", "iDroMac");
         c.setRequestProperty("Accept", "application/vnd.github+json, */*");
         return c;
     }

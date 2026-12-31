@@ -52,6 +52,9 @@ final class Native {
     /** Queries system Vulkan GPU info: "deviceName|vendorId|apiVersion|driverVersion" or "". */
     static native String gpuInfo();
 
+    /** Tries the driver {@link #setEnv} named and writes what it finds to the file {@code out} (GpuTestService). */
+    static native void driverTest(int width, int height, int ms, String out);
+
     /** A key by its Linux input code (KEY_A = 30). */
     static native void key(int evdevCode, boolean down);
 

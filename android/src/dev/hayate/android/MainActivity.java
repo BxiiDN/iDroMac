@@ -541,6 +541,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         Native.setEnv("HV_PVG_VBLANK=" + (mac.refreshEvents ? 1 : 0));
         Native.setEnv(Machines.ramFileEnv(this, mac.storageMemory, ram));
         // Apply selected custom Vulkan driver (e.g. Mesa Turnip via libadrenotools), if configured.
+        if (was == null) otherDriver();
+        startedDrawing = 0;
+        Machines.prefs(this).edit().putString(DRAWS_WITH, System.currentTimeMillis() + " " + mac.gpuDriverId).commit();
         String drvEnv = GpuDrivers.envForDriver(this, mac.gpuDriverId);
         if (drvEnv != null) Native.setEnv(drvEnv);
         String env = in.getStringExtra("env");
@@ -562,6 +565,40 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         showState();
+    }
+
+    private static final String DRAWS_WITH = "gpuDrawsWith";
+    /** So long drawing without a crash and its driver counts as good. */
+    private static final long GOOD_AFTER = 5 * 60_000;
+    /** When this Mac drew first; -1: its driver has been called good. */
+    private static long startedDrawing;
+
+    /** After crashes in a row with one driver, the best of the others that passed the test (GpuTest) takes over. */
+    private void otherDriver() {
+        String[] w = Machines.prefs(this).getString(DRAWS_WITH, "").split(" ", 2);
+        if (w.length < 2) return;
+        long since;
+        try {
+            since = Long.parseLong(w[0]);
+        } catch (NumberFormatException e) {
+            return;
+        }
+        if (!ExitInfo.crashedSince(this, since)) return;
+        String other = GpuTest.afterCrash(this, w[1]);
+        String now = mac.gpuDriverId.isEmpty() ? GpuDrivers.SYSTEM : mac.gpuDriverId;
+        if (other == null || !now.equals(w[1].isEmpty() ? GpuDrivers.SYSTEM : w[1])) return; // another Mac's, or changed since
+        mac.gpuDriverId = other;
+        Machines.save(this, mac);
+        android.widget.Toast.makeText(this, getString(R.string.gpu_switched, DriverFinder.nameOf(this, other)), android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    private void drew() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (startedDrawing == 0) startedDrawing = now;
+        else if (startedDrawing > 0 && now - startedDrawing > GOOD_AFTER) {
+            startedDrawing = -1;
+            GpuTest.wentWell(this, mac.gpuDriverId);
+        }
     }
 
     /** The screen size this process's Mac currently uses. */
@@ -607,6 +644,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 if (suspendingSince != 0) suspendFailed();
                 if (!resumeSeen) afterResume();
                 gpuFrames = Native.gpuFrames();
+                if (gpuFrames > 0) drew();
                 if (!micSeen && Native.micWanted()) {
                     micSeen = true;
                     requestMicPermissionIfNeeded();

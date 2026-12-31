@@ -820,6 +820,26 @@ JNIEXPORT jstring JNICALL Java_dev_hayate_android_Native_gpuInfo(JNIEnv *env, jc
     return (*env)->NewStringUTF(env, out);
 }
 
+/* crates/hayate-pvg/src/lib.rs, or pvg_stub.c. */
+void hv_pvg_driver_test(uint32_t width, uint32_t height, uint32_t ms, void (*tell)(void *, const char *), void *ctx);
+
+/* Each line goes to the file at once: the driver may end the process with the next call. */
+static void driver_test_tell(void *ctx, const char *line) {
+    dprintf(*(int *)ctx, "%s\n", line);
+}
+
+/* Tests the driver setEnv named (as for a Mac) at this size for about ms milliseconds; what it finds goes to the file at
+   path, a line "name=value" at a time. In a process of its own (GpuTestService). */
+JNIEXPORT void JNICALL Java_dev_hayate_android_Native_driverTest(JNIEnv *env, jclass cls, jint width, jint height, jint ms, jstring jpath) {
+    (void)cls;
+    char path[1024];
+    jstr(env, jpath, path, sizeof path);
+    int fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+    if (fd < 0) return;
+    hv_pvg_driver_test((uint32_t)width, (uint32_t)height, (uint32_t)ms, driver_test_tell, &fd);
+    close(fd);
+}
+
 JNIEXPORT void JNICALL Java_dev_hayate_android_Native_trimMemory(JNIEnv *env, jclass cls, jint level) {
     (void)env, (void)cls;
     hv_balloon_auto_trim((int)level);

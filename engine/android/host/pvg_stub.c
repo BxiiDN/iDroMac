@@ -32,3 +32,8 @@ uint64_t hv_pvg_metal_gpu_frames(HvPvgMetal *m) {
     (void)m;
     return 0;
 }
+/* The driver test (hayate_jni.c) says so and nothing else. */
+void hv_pvg_driver_test(uint32_t width, uint32_t height, uint32_t ms, void (*tell)(void *, const char *), void *ctx) {
+    (void)width, (void)height, (void)ms;
+    tell(ctx, "error=built without the GPU");
+}
