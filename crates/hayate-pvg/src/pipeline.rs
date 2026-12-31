@@ -353,9 +353,11 @@ mod tests {
     }
 
     #[test]
-    fn unknown_key_is_named() {
+    fn unknown_key_is_kept() {
         let mut d = sample();
         d[16 + 1] = 5; // root's first key 0 -> 5
-        assert!(matches!(decode(&d), Err(Error::UnknownKey { node: "render pipeline", key: 5, .. })));
+        let Pipeline::Render(p) = decode(&d).unwrap() else { panic!("not render") };
+        assert_eq!(p.label, None);
+        assert_eq!(p.unknown.iter().map(|u| u.0).collect::<Vec<_>>(), [5]);
     }
 }
