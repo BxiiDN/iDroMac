@@ -8,8 +8,6 @@ iDroMac runs Apple silicon macOS on Android phones and tablets. The app installs
 
 ![The iDroMac launcher](docs/images/launcher.png)
 
-> **Experimental.** Version 1.1.0 has passed automated tests on a computer but has not been tried on a real device yet. With the previous version (iMacPad6), macOS 13 reached the desktop on a Xiaomi Pad 6, slowly.
-
 **[Download the APK](https://github.com/BxiiDN/iDroMac/releases/latest)**
 
 ## Features
@@ -42,13 +40,6 @@ iDroMac runs Apple silicon macOS on Android phones and tablets. The app installs
 | Storage | About 33 to 53 GB free while installing, depending on the macOS version |
 
 Device Check's ratings come from measurements on two devices, a Galaxy Z Fold7 and a Xiaomi Pad 6. For other devices they are estimates.
-
-## Updating from iMacPad6
-
-1. **Shut down** every Mac from the Apple menu > Shut Down. A Mac that is only suspended may not resume after the update.
-2. Install the iDroMac APK over iMacPad6. **Do not uninstall iMacPad6**: that deletes every Mac in it.
-
-Installed Macs stay, because the app ID (`app.imacpad6.pipa`) and the signing key are the same.
 
 ## In this repository
 

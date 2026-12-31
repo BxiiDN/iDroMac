@@ -8,8 +8,6 @@ iDroMac menjalankan macOS Apple silicon di HP dan tablet Android. macOS dipasang
 
 ![Launcher iDroMac](docs/images/launcher.png)
 
-> **Eksperimental.** Versi 1.1.0 lulus tes otomatis di komputer, tetapi belum dicoba di perangkat sungguhan. Dengan versi sebelumnya (iMacPad6), macOS 13 sampai desktop di Xiaomi Pad 6, tetapi lambat.
-
 **[Unduh APK](https://github.com/BxiiDN/iDroMac/releases/latest)**
 
 ## Fitur
@@ -42,13 +40,6 @@ iDroMac menjalankan macOS Apple silicon di HP dan tablet Android. macOS dipasang
 | Penyimpanan | Sekitar 33 sampai 53 GB kosong saat memasang, tergantung versi macOS |
 
 Penilaian di Cek Device bersumber dari pengukuran di dua perangkat, yaitu Galaxy Z Fold7 dan Xiaomi Pad 6. Untuk perangkat lain nilainya perkiraan.
-
-## Memperbarui dari iMacPad6
-
-1. **Matikan** semua Mac dari menu Apple > Shut Down. Mac yang hanya ditangguhkan mungkin tidak bisa dilanjutkan setelah pembaruan.
-2. Pasang APK iDroMac di atas iMacPad6. **Jangan hapus iMacPad6**: semua Mac di dalamnya ikut terhapus.
-
-Mac yang sudah terpasang tetap ada, karena ID aplikasi (`app.imacpad6.pipa`) dan kuncinya sama.
 
 ## Isi repo
 
