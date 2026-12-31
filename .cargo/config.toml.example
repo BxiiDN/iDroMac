@@ -1,0 +1,4 @@
+# Only to build crates/ by hand: copy to .cargo/config.toml and put the path of your Android NDK r28c in it.
+# (build-all.sh sets the linker itself.)
+[target.aarch64-linux-android]
+linker = "<ANDROID_NDK_HOME>/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang"
