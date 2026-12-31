@@ -147,6 +147,8 @@ public final class SettingsActivity extends Activity {
             v -> startActivity(new Intent(this, DeviceActivity.class))));
         Ui.addRow(more, Ui.iconRow(this, R.drawable.ic_gpu, getString(R.string.gpu_title), null, Ui.TEXT, true,
             v -> startActivity(new Intent(this, GpuDriversActivity.class))));
+        Ui.addRow(more, Ui.iconRow(this, R.drawable.ic_steps, getString(R.string.steps_title), null, Ui.TEXT, true,
+            v -> startActivity(new Intent(this, StepsActivity.class))));
         Ui.addRow(more, Ui.iconRow(this, R.drawable.ic_info, getString(R.string.about_title), versionName(), Ui.TEXT, true,
             v -> startActivity(new Intent(this, AboutActivity.class))));
         col.addView(more);

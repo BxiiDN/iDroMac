@@ -16,6 +16,7 @@ iDroMac menjalankan macOS Apple silicon di HP dan tablet Android. macOS dipasang
 - **Dock** yang ikonnya membesar mengikuti jari.
 - **Delapan tema:** Gelap, Terang, Hitam (untuk layar OLED), Laut, Hutan, Senja, Kertas, dan Sakura. Bisa juga mengikuti mode gelap Android.
 - **Cek Device** (Device Check). Memeriksa prosesor, memori, penyimpanan, dan GPU, lalu menilai tiap versi macOS dari 12 sampai 27: Baik, Terbatas, Perlu tindakan, atau Tidak.
+- **Langkah** (Steps). Panduan dari memeriksa perangkat sampai Mac berjalan. Aplikasi tahu langkah mana yang sudah selesai dan membuka langkah berikutnya.
 - **Pengaturan yang disarankan** untuk versi macOS yang dipilih: memori, inti CPU, ukuran disk, resolusi, mesin, dan driver.
 - **Penyiapan macOS dari aplikasi.** Bahasa, wilayah, dan akun dijawab sebelum Mac dinyalakan.
 - **Tangguhkan dan lanjutkan**, pembesaran disk, menu Wi-Fi dan Akun Apple, mengetik teks yang disalin.
@@ -24,6 +25,8 @@ iDroMac menjalankan macOS Apple silicon di HP dan tablet Android. macOS dipasang
 - **Tujuh bahasa:** Inggris (bawaan), Indonesia, Jepang, Mandarin (sederhana), Thai, Mandarin Hong Kong, dan Filipina. Gantinya di Pengaturan. Terjemahannya belum diperiksa penutur asli, jadi koreksi sangat diterima.
 
 ![Mac ditangguhkan, macOS 27, tema Sakura, dan Mac yang berjalan](docs/images/launcher-lain.png)
+
+![Langkah: panduan membuat Mac sendiri](docs/images/steps.png)
 
 ![Pengaturan dalam enam tema](docs/images/tema.png)
 

@@ -386,8 +386,11 @@ public final class HomeActivity extends Activity {
         TextView note = Ui.text(this, getString(R.string.home_welcome_note), 17, Ui.DIM);
         note.setPadding(0, dp(12), 0, dp(24));
         words.addView(note);
-        if (installing != null) words.addView(big(R.drawable.ic_download, getString(R.string.home_installing_open), Scene.HOME, v -> newMac()));
-        else words.addView(big(R.drawable.ic_add, getString(R.string.home_new_mac), Scene.HOME, v -> newMac()));
+        Flow row = new Flow(this, dp(10));
+        if (installing != null) row.addView(big(R.drawable.ic_download, getString(R.string.home_installing_open), Scene.HOME, v -> newMac()));
+        else row.addView(big(R.drawable.ic_add, getString(R.string.home_new_mac), Scene.HOME, v -> newMac()));
+        row.addView(other(R.drawable.ic_steps, getString(R.string.steps_show), v -> startActivity(new Intent(this, StepsActivity.class))));
+        words.addView(row);
     }
 
     private void describe(LinearLayout words, Machines.Mac m, Scene scene) {
@@ -558,6 +561,7 @@ public final class HomeActivity extends Activity {
         else if (installing == null && running == null) dock.addView(tool(R.drawable.ic_add, getString(R.string.home_new_mac), 0xff2fd08c, 0xff0b8f7a, v -> newMac()));
         dock.addView(tool(R.drawable.ic_device_check, getString(R.string.device_title), 0xff28b4f0, 0xff1a5fd0, v -> startActivity(new Intent(this, DeviceActivity.class))));
         dock.addView(tool(R.drawable.ic_gpu, getString(R.string.gpu_title), 0xffb06cf5, 0xff6a35c9, v -> startActivity(new Intent(this, GpuDriversActivity.class))));
+        dock.addView(tool(R.drawable.ic_steps, getString(R.string.steps_title), 0xffffb547, 0xffd9682b, v -> startActivity(new Intent(this, StepsActivity.class))));
         dock.addView(tool(R.drawable.ic_settings, getString(R.string.home_dock_app), 0xff7f93ab, 0xff3d4d63, v -> startActivity(new Intent(this, SettingsActivity.class))));
         dock.light(chosenItem, scene.accent, head, rise);
     }

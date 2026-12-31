@@ -97,6 +97,11 @@ final class Machines {
             return "set up".equals(firstRunState());
         }
 
+        /** Installed here, and macOS has not started since. */
+        boolean neverStarted() {
+            return "new".equals(firstRunState());
+        }
+
         private String firstRunState() {
             try {
                 return new String(Files.readAllBytes(new File(dir, FIRST_RUN).toPath()), StandardCharsets.UTF_8).trim();

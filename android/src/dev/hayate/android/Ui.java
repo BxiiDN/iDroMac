@@ -560,7 +560,7 @@ final class Ui {
         if (iconRes == R.drawable.ic_check || iconRes == R.drawable.ic_fit_screen) return Tone.GREEN;
         if (iconRes == R.drawable.ic_account || iconRes == R.drawable.ic_home) return Tone.SALMON;
         if (iconRes == R.drawable.ic_command) return Tone.PURPLE;
-        if (iconRes == R.drawable.ic_suspend || iconRes == R.drawable.ic_settings) return Tone.AMBER;
+        if (iconRes == R.drawable.ic_suspend || iconRes == R.drawable.ic_settings || iconRes == R.drawable.ic_steps) return Tone.AMBER;
         return Tone.BLUE;
     }
 

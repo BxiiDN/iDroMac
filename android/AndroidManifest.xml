@@ -66,6 +66,11 @@
             android:name=".DeviceActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode" />
+        <!-- "Steps": the way to a Mac of one's own, and how far it is. -->
+        <activity
+            android:name=".StepsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode" />
         <!-- macOS's first setup, answered before the Mac starts. -->
         <activity
             android:name=".SetupActivity"
