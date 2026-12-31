@@ -249,8 +249,6 @@
     <string name="dialog_discard">丢弃</string>
     <string name="about_idream">磁盘扩容与刷新信号：创意来自 iDream</string>
     <string name="about_original">基于 ushiushim0 的 Hiramasa</string>
-    <string name="apple_account_copy">拷贝 iCloud 网址</string>
-    <string name="apple_account_message">在此 Mac 的“系统设置”或 App Store 中无法登录 Apple 账户。对于虚拟 Mac，Apple 仅支持在 Mac 电脑上、且两边均为 macOS 15 或更高版本时登录，App Store 则一律不支持。\n\n网页版 iCloud 不受此限制。请拷贝其网址，在 Mac 中打开 Safari，点按地址栏，然后在此菜单中选择“%1$s”。</string>
     <string name="boot_setup_early">macOS 尚未创建所需的文件夹，因此未作任何更改。请先启动一次 Mac，等语言页面出现后关机，再从主屏幕重新设置。</string>
     <string name="boot_setup_end">正在设置 macOS（3/3）：正在重新启动… %1$d 秒</string>
     <string name="boot_setup_failed">设置未能完成。Mac 会照旧启动，并显示其自带的设置。从主屏幕分享日志有助于查明原因。</string>
@@ -258,7 +256,6 @@
     <string name="boot_setup_not">macOS 已照常启动，未进行设置。你可以从主屏幕重试。</string>
     <string name="boot_setup_start">正在设置 macOS（1/3）：以单用户模式启动… %1$d 秒</string>
     <string name="boot_setup_write">正在设置 macOS（2/3）：正在创建你的账户… %1$d 秒</string>
-    <string name="copied">已拷贝。请在 Mac 中打开 Safari，点按地址栏，然后在此菜单中选择“输入已拷贝的文字”。</string>
     <string name="device_again">重新检查</string>
     <string name="device_android">系统</string>
     <string name="device_answer_care">macOS 可以运行，但有限制</string>
@@ -393,7 +390,6 @@
     <string name="setup_unreadable">iDroMac 无法读取它的磁盘。未作任何更改。请启动 Mac 并在 macOS 中设置；分享日志有助于查明原因。</string>
     <string name="setup_untested">实验性功能。如果某一步失败，会撤销更改，并像以前一样由 macOS 自行询问。</string>
     <string name="setup_wait_install">正在安装 macOS。请等待完成。</string>
-    <string name="setup_what">下次启动时间较短，不显示桌面：macOS 以自带的单用户模式打开磁盘，iDroMac 让它在其中创建此账户并验证密码。只有成功后才会跳过语言页面和设置助理，Mac 随后自动重新启动。Apple 账户可稍后在“系统设置”中添加。</string>
     <string name="setup_wrong_account">账户名称须以小写字母 a 至 z 开头，其后可用小写字母、数字、- 或 _。admin、root 等名称不可用。</string>
     <string name="setup_wrong_again">两次输入的密码不一致。</string>
     <string name="setup_wrong_name">请输入全名。</string>
@@ -465,4 +461,27 @@
     <string name="home_install_stopped">上次安装已停止</string>
     <string name="home_install_stopped_body">已下载的内容会保留，重试时不会重复下载。如果再次停止，请将安装日志分享给开发者。</string>
     <string name="steps_install_note">选择版本，保留推荐设置，然后点按“安装”。之后你可以使用其他应用或关闭屏幕，通知中会显示进度。</string>
+    <string name="acc_yours">你的账户</string>
+    <string name="acc_email">Apple 账户（电子邮件地址）</string>
+    <string name="acc_mail_address">iCloud 邮件地址（如果有）</string>
+    <string name="acc_mail">邮件</string>
+    <string name="acc_calendar">日历</string>
+    <string name="acc_contacts">通讯录</string>
+    <string name="acc_password">App 专用密码</string>
+    <string name="acc_password_note">Mac 要求输入的是这种密码，不是你平时的密码。请在 Apple 的页面上创建并复制。Mac 询问时，在菜单中选择“%1$s”。你的账户需要开启双重认证。iDroMac 不会保存密码。</string>
+    <string name="acc_create">在 Apple 页面上创建</string>
+    <string name="acc_not">不能使用的功能</string>
+    <string name="acc_not_note">在“系统设置”的 Apple 账户中登录，以及需要登录的功能：App Store、iCloud 云盘、照片、信息和 FaceTime。对于虚拟 Mac，Apple 仅支持在运行 macOS 15 或更高版本的 Mac 电脑上登录，而 App Store 即使在那里也不能使用。</string>
+    <string name="acc_add">添加到此 Mac</string>
+    <string name="acc_bad_email">请输入完整的电子邮件地址。</string>
+    <string name="acc_nothing">请至少选择一项：邮件（需要 iCloud 地址）、日历或通讯录。</string>
+    <string name="acc_terminal">Mac 中的“终端”打开了吗？</string>
+    <string name="acc_terminal_note">iDroMac 会在其中输入一行命令，以获取账户设置。请先点按“终端”窗口。还没打开？它在“应用程序”&gt;“实用工具”中。Mac 的键盘需设为 U.S. 或 ABC。</string>
+    <string name="acc_type">输入</string>
+    <string name="acc_has">Mac 已收到设置</string>
+    <string name="acc_has_note">在 Mac 的“系统设置”中打开“通用”&gt;“设备管理”（macOS 14 及更早版本：“隐私与安全性”&gt;“描述文件”；macOS 12：“描述文件”）。连按“iCloud”，然后选择“安装”。要求输入密码时，请使用 App 专用密码。</string>
+    <string name="acc_missed">Mac 没有获取设置</string>
+    <string name="acc_missed_note">可能“终端”不在最前面，或者 Mac 没有连接互联网。请重试。</string>
+    <string name="setup_what">下次启动时间较短，不显示桌面：macOS 以自带的单用户模式打开磁盘，iDroMac 让它在其中创建此账户并验证密码。只有成功后才会跳过语言页面和设置助理，Mac 随后自动重新启动。iCloud 邮件、日历和通讯录可稍后从运行中的 Mac 的菜单添加。</string>
+    <string name="acc_subtitle">邮件、日历、通讯录</string>
 </resources>

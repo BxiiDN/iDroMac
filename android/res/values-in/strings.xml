@@ -249,8 +249,6 @@
     <string name="dialog_discard">Buang</string>
     <string name="about_idream">Pembesaran disk dan sinyal penyegaran: ide dari iDream</string>
     <string name="about_original">Berdasarkan Hiramasa, oleh ushiushim0</string>
-    <string name="apple_account_copy">Salin alamat iCloud</string>
-    <string name="apple_account_message">Masuk Akun Apple lewat System Settings atau App Store tidak bisa di Mac ini. Untuk Mac virtual, Apple hanya mendukungnya di komputer Mac dengan macOS 15 ke atas di keduanya, dan tidak pernah untuk App Store.\n\niCloud lewat web tidak butuh itu. Salin alamatnya, buka Safari di Mac, ketuk kolom alamat, lalu pilih “%1$s” di menu ini.</string>
     <string name="boot_setup_early">macOS belum membuat foldernya, jadi tidak ada yang diubah. Mulai Mac sekali, tunggu halaman bahasa, matikan, lalu siapkan lagi dari beranda.</string>
     <string name="boot_setup_end">Menyiapkan macOS (3 dari 3): memulai ulang… %1$d dtk</string>
     <string name="boot_setup_failed">Penyiapan tidak berhasil. Mac dimulai seperti sebelumnya, dengan penyiapannya sendiri. Bagikan log dari beranda untuk mencari sebabnya.</string>
@@ -258,7 +256,6 @@
     <string name="boot_setup_not">macOS dimulai seperti biasa, tanpa penyiapan. Anda bisa mencobanya lagi dari beranda.</string>
     <string name="boot_setup_start">Menyiapkan macOS (1 dari 3): memulai mode single-user… %1$d dtk</string>
     <string name="boot_setup_write">Menyiapkan macOS (2 dari 3): membuat akun Anda… %1$d dtk</string>
-    <string name="copied">Tersalin. Buka Safari di Mac, ketuk kolom alamatnya, lalu pilih “Ketik teks yang disalin” di menu ini.</string>
     <string name="device_again">Cek lagi</string>
     <string name="device_android">Sistem</string>
     <string name="device_answer_care">macOS bisa jalan, dengan batasan</string>
@@ -393,7 +390,6 @@
     <string name="setup_unreadable">Disknya tidak bisa dibaca iDroMac. Tidak ada yang diubah. Mulai Mac dan siapkan di macOS; bagikan log untuk mencari sebabnya.</string>
     <string name="setup_untested">Eksperimental. Kalau satu langkah gagal, langkah itu dibatalkan dan macOS bertanya sendiri seperti biasa.</string>
     <string name="setup_wait_install">macOS sedang dipasang. Tunggu sampai selesai.</string>
-    <string name="setup_what">Mulai berikutnya singkat dan tanpa desktop: macOS membuka disknya dalam mode single-user, dan iDroMac memintanya membuat akun ini lalu mencoba kata sandinya. Baru setelah itu halaman bahasa dan Setup Assistant dilewati, dan Mac memulai ulang sendiri. Akun Apple bisa ditambahkan nanti di System Settings.</string>
     <string name="setup_wrong_account">Nama akun diawali huruf kecil a sampai z, lalu huruf, angka, - atau _. Nama seperti admin atau root sudah dipakai.</string>
     <string name="setup_wrong_again">Kedua kata sandi tidak sama.</string>
     <string name="setup_wrong_name">Isi nama lengkap.</string>
@@ -465,4 +461,27 @@
     <string name="home_install_stopped">Pemasangan terakhir berhenti</string>
     <string name="home_install_stopped_body">Hasil unduhan tetap disimpan, jadi mencoba lagi tidak mengunduh dua kali. Kalau berhenti lagi, bagikan log pemasangan ke pengembang.</string>
     <string name="steps_install_note">Pilih versinya, biarkan pengaturan yang disarankan, lalu ketuk Pasang. Setelah itu Anda boleh memakai aplikasi lain atau mematikan layar; kemajuannya terlihat di notifikasi.</string>
+    <string name="acc_yours">Akun Anda</string>
+    <string name="acc_email">Akun Apple (alamat email)</string>
+    <string name="acc_mail_address">Alamat iCloud Mail, kalau punya</string>
+    <string name="acc_mail">Mail</string>
+    <string name="acc_calendar">Kalender</string>
+    <string name="acc_contacts">Kontak</string>
+    <string name="acc_password">Kata sandi khusus app</string>
+    <string name="acc_password_note">Mac meminta kata sandi jenis ini, bukan kata sandi biasa Anda. Buat di halaman Apple, lalu salin. Saat Mac memintanya, pilih “%1$s” di menu. Akun Anda harus memakai autentikasi dua faktor. iDroMac tidak menyimpan kata sandinya.</string>
+    <string name="acc_create">Buat di halaman Apple</string>
+    <string name="acc_not">Yang tidak bisa</string>
+    <string name="acc_not_note">Masuk lewat Akun Apple di Pengaturan Sistem, dan semua yang membutuhkannya: App Store, iCloud Drive, Foto, Pesan, dan FaceTime. Untuk Mac virtual, Apple hanya mendukungnya di komputer Mac dengan macOS 15 ke atas, dan App Store tetap tidak bisa di sana.</string>
+    <string name="acc_add">Tambahkan ke Mac ini</string>
+    <string name="acc_bad_email">Isi alamat email yang lengkap.</string>
+    <string name="acc_nothing">Pilih minimal satu: Mail (dengan alamat iCloud-nya), Kalender, atau Kontak.</string>
+    <string name="acc_terminal">Apakah Terminal sudah terbuka di Mac?</string>
+    <string name="acc_terminal_note">iDroMac akan mengetik satu baris di sana untuk mengambil pengaturan akun. Klik dulu jendela Terminal-nya. Belum terbuka? Cari di Applications &gt; Utilities. Papan ketik Mac harus disetel ke U.S. atau ABC.</string>
+    <string name="acc_type">Ketikkan</string>
+    <string name="acc_has">Pengaturannya sudah ada di Mac</string>
+    <string name="acc_has_note">Di System Settings pada Mac, buka General &gt; Device Management (macOS 14 ke bawah: Privacy &amp; Security &gt; Profiles; macOS 12: Profiles). Klik dua kali “iCloud”, lalu pilih Install. Saat diminta kata sandi, pakai kata sandi khusus app.</string>
+    <string name="acc_missed">Mac belum mengambil pengaturannya</string>
+    <string name="acc_missed_note">Mungkin Terminal tidak berada di depan, atau Mac tidak tersambung ke internet. Coba lagi.</string>
+    <string name="setup_what">Mulai berikutnya singkat dan tanpa desktop: macOS membuka disknya dalam mode single-user, dan iDroMac memintanya membuat akun ini lalu mencoba kata sandinya. Baru setelah itu halaman bahasa dan Setup Assistant dilewati, dan Mac memulai ulang sendiri. Mail, Kalender, dan Kontak iCloud bisa ditambahkan nanti dari menu Mac yang berjalan.</string>
+    <string name="acc_subtitle">Mail, Kalender, Kontak</string>
 </resources>

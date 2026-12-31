@@ -249,8 +249,6 @@
     <string name="dialog_discard">Itapon</string>
     <string name="about_idream">Pagpapalaki ng disk at refresh signal: mga ideya mula sa iDream</string>
     <string name="about_original">Batay sa Hiramasa, ni ushiushim0</string>
-    <string name="apple_account_copy">Kopyahin ang address ng iCloud</string>
-    <string name="apple_account_message">Hindi gumagana sa Mac na ito ang pag-sign in sa Apple Account sa System Settings o App Store. Para sa mga virtual na Mac, sinusuportahan lang ito ng Apple sa isang Mac computer na may macOS 15 o mas bago sa pareho, at hindi kailanman para sa App Store.\n\nHindi iyon kailangan ng iCloud sa web. Kopyahin ang address nito, buksan ang Safari sa Mac, i-tap ang address bar, at piliin ang “%1$s” sa menu na ito.</string>
     <string name="boot_setup_early">Hindi pa nagagawa ng macOS ang mga folder nito, kaya walang binago. Simulan ang Mac nang isang beses, hintayin ang pahina ng wika, i-shut down ito, saka i-set up muli mula sa home screen.</string>
     <string name="boot_setup_end">Sine-set up ang macOS (3 ng 3): nagre-restart… %1$d s</string>
     <string name="boot_setup_failed">Hindi natuloy ang setup. Magsisimula ang Mac gaya ng dati, gamit ang sarili nitong setup. Makakatulong ang pagbabahagi ng mga log mula sa home screen para malaman ang dahilan.</string>
@@ -258,7 +256,6 @@
     <string name="boot_setup_not">Nagsimula ang macOS gaya ng dati, nang walang setup. Puwede mong subukan muli mula sa home screen.</string>
     <string name="boot_setup_start">Sine-set up ang macOS (1 ng 3): sinisimulan sa single-user mode… %1$d s</string>
     <string name="boot_setup_write">Sine-set up ang macOS (2 ng 3): ginagawa ang account mo… %1$d s</string>
-    <string name="copied">Nakopya. Buksan ang Safari sa Mac, i-tap ang address bar nito, saka piliin ang “I-type ang kinopyang text” sa menu na ito.</string>
     <string name="device_again">Suriin muli</string>
     <string name="device_android">System</string>
     <string name="device_answer_care">Tumatakbo ang macOS, pero may limitasyon</string>
@@ -393,7 +390,6 @@
     <string name="setup_unreadable">Hindi mabasa ng iDroMac ang disk nito. Walang binago. Simulan ang Mac at i-set up sa macOS; makakatulong ang mga log para malaman ang dahilan.</string>
     <string name="setup_untested">Eksperimental. Kung may hakbang na hindi natuloy, ibabalik ito sa dati, at ang macOS mismo ang magtatanong.</string>
     <string name="setup_wait_install">Ini-install ang macOS. Hintaying matapos.</string>
-    <string name="setup_what">Maikli at walang desktop ang susunod na simula: bubuksan ng macOS ang disk nito sa sarili nitong single-user mode, at ipapagawa ng iDroMac doon ang account na ito at susubukan ang password. Saka lang lalaktawan ang pahina ng wika at Setup Assistant, at kusang magre-restart ang Mac. Puwedeng magdagdag ng Apple Account mamaya sa System Settings.</string>
     <string name="setup_wrong_account">Dapat magsimula ang pangalan ng account sa maliit na letra a hanggang z, saka maliliit na letra, numero, - o _. Hindi puwede ang mga pangalang gaya ng admin o root.</string>
     <string name="setup_wrong_again">Hindi magkapareho ang dalawang password.</string>
     <string name="setup_wrong_name">I-type ang buong pangalan.</string>
@@ -465,4 +461,27 @@
     <string name="home_install_stopped">Huminto ang huling pag-install</string>
     <string name="home_install_stopped_body">Nakatabi ang na-download, kaya hindi na ito mauulit kapag sinubukan ulit. Kung huminto ulit, ibahagi ang install log sa developer.</string>
     <string name="steps_install_note">Pumili ng bersyon, panatilihin ang mga inirerekomendang setting at i-tap ang I-install. Puwede ka nang gumamit ng ibang app o patayin ang display; makikita sa notification ang progreso.</string>
+    <string name="acc_yours">Ang account mo</string>
+    <string name="acc_email">Apple Account (email address)</string>
+    <string name="acc_mail_address">iCloud Mail address, kung mayroon</string>
+    <string name="acc_mail">Mail</string>
+    <string name="acc_calendar">Calendar</string>
+    <string name="acc_contacts">Contacts</string>
+    <string name="acc_password">App-specific password</string>
+    <string name="acc_password_note">Ganitong password ang hinihingi ng Mac, hindi ang karaniwan mong password. Gawin ito sa page ng Apple at kopyahin. Kapag humingi ang Mac, piliin ang “%1$s” sa menu. Kailangan ng two-factor authentication ang account mo. Hindi sine-save ng iDroMac ang password.</string>
+    <string name="acc_create">Gumawa sa page ng Apple</string>
+    <string name="acc_not">Ang hindi gumagana</string>
+    <string name="acc_not_note">Ang pag-sign in sa Apple Account sa System Settings, at ang mga nangangailangan nito: App Store, iCloud Drive, Photos, Messages at FaceTime. Para sa mga virtual na Mac, sinusuportahan lang ito ng Apple sa Mac computer na may macOS 15 o mas bago, at hindi gumagana ang App Store kahit doon.</string>
+    <string name="acc_add">Idagdag sa Mac na ito</string>
+    <string name="acc_bad_email">Ilagay ang buong email address.</string>
+    <string name="acc_nothing">Pumili ng kahit isa: Mail (kasama ang iCloud address nito), Calendar o Contacts.</string>
+    <string name="acc_terminal">Bukas na ba ang Terminal sa Mac?</string>
+    <string name="acc_terminal_note">Magta-type ang iDroMac ng isang linya roon para kunin ang mga setting ng account. I-click muna ang Terminal window. Hindi pa bukas? Hanapin sa Applications &gt; Utilities. Dapat nakatakda sa U.S. o ABC ang keyboard ng Mac.</string>
+    <string name="acc_type">I-type</string>
+    <string name="acc_has">Nasa Mac na ang mga setting</string>
+    <string name="acc_has_note">Sa System Settings ng Mac, buksan ang General &gt; Device Management (macOS 14 at mas luma: Privacy &amp; Security &gt; Profiles; macOS 12: Profiles). I-double-click ang “iCloud” at piliin ang Install. Kapag humingi ng password, gamitin ang app-specific password.</string>
+    <string name="acc_missed">Hindi nakuha ng Mac ang mga setting</string>
+    <string name="acc_missed_note">Baka wala sa harap ang Terminal, o walang internet ang Mac. Subukan ulit.</string>
+    <string name="setup_what">Maikli at walang desktop ang susunod na simula: bubuksan ng macOS ang disk nito sa sarili nitong single-user mode, at ipapagawa ng iDroMac doon ang account na ito at susubukan ang password. Saka lang lalaktawan ang pahina ng wika at Setup Assistant, at kusang magre-restart ang Mac. Puwedeng idagdag ang iCloud Mail, Calendar at Contacts mamaya mula sa menu ng tumatakbong Mac.</string>
+    <string name="acc_subtitle">Mail, Calendar, Contacts</string>
 </resources>

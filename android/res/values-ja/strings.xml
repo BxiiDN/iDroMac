@@ -249,8 +249,6 @@
     <string name="dialog_discard">破棄</string>
     <string name="about_idream">ディスク拡張と画面更新信号：iDream のアイデア</string>
     <string name="about_original">ushiushim0 の Hiramasa がもとになっています</string>
-    <string name="apple_account_copy">iCloud のアドレスをコピー</string>
-    <string name="apple_account_message">この Mac では、システム設定や App Store から Apple Account にサインインできません。仮想 Mac でのサインインは、Mac 本体の上で、両方が macOS 15 以降の場合だけ Apple が対応しています。App Store には対応していません。\n\nWeb 版の iCloud ならサインインできます。アドレスをコピーして Mac の Safari を開き、アドレスバーをタップしてから、このメニューの「%1$s」を選んでください。</string>
     <string name="boot_setup_early">macOS がまだ必要なフォルダを作っていないため、何も変更していません。Mac を一度起動し、言語の画面が出たらシステム終了してから、ホーム画面でもう一度設定してください。</string>
     <string name="boot_setup_end">macOS を設定中（3/3）：再起動しています… %1$d 秒</string>
     <string name="boot_setup_failed">設定を完了できませんでした。Mac は今までどおり、macOS 自身の設定画面で起動します。原因を調べるには、ホーム画面からログを共有してください。</string>
@@ -258,7 +256,6 @@
     <string name="boot_setup_not">設定は行われず、macOS は通常どおり起動しました。ホーム画面からもう一度試せます。</string>
     <string name="boot_setup_start">macOS を設定中（1/3）：シングルユーザモードで起動しています… %1$d 秒</string>
     <string name="boot_setup_write">macOS を設定中（2/3）：アカウントを作っています… %1$d 秒</string>
-    <string name="copied">コピーしました。Mac で Safari を開き、アドレスバーをタップしてから、このメニューの「コピーした文字を入力」を選んでください。</string>
     <string name="device_again">もう一度確認</string>
     <string name="device_android">システム</string>
     <string name="device_answer_care">macOS は動きますが、制限があります</string>
@@ -393,7 +390,6 @@
     <string name="setup_unreadable">iDroMac が読めない形式のディスクです。何も変更していません。Mac を起動して macOS で設定してください。ログを共有すると原因を調べやすくなります。</string>
     <string name="setup_untested">実験的な機能です。途中で失敗すると元に戻し、今までどおり macOS が自分で尋ねます。</string>
     <string name="setup_wait_install">macOS をインストール中です。終わるまでお待ちください。</string>
-    <string name="setup_what">次の起動は、デスクトップの出ない短いものです。macOS が自身のシングルユーザモードでディスクを開き、iDroMac がそこでこのアカウントを作らせ、パスワードを確かめます。成功したときだけ言語の画面と設定アシスタントを省き、Mac は自動で再起動します。Apple Account は後からシステム設定で追加できます。</string>
     <string name="setup_wrong_account">アカウント名は a～z の小文字で始め、その後は英小文字、数字、-、_ を使ってください。admin や root などは使えません。</string>
     <string name="setup_wrong_again">2 つのパスワードが一致しません。</string>
     <string name="setup_wrong_name">氏名を入力してください。</string>
@@ -465,4 +461,27 @@
     <string name="home_install_stopped">前回のインストールが停止しました</string>
     <string name="home_install_stopped_body">ダウンロードした分は残っているので、もう一度試しても二重にはダウンロードしません。また停止する場合は、インストールログを開発者に共有してください。</string>
     <string name="steps_install_note">バージョンを選び、おすすめの設定のままインストールをタップします。その後はほかのアプリを使ったり画面を消したりできます。進み具合は通知に表示されます。</string>
+    <string name="acc_yours">あなたのアカウント</string>
+    <string name="acc_email">Apple Account（メールアドレス）</string>
+    <string name="acc_mail_address">iCloud メールのアドレス（お持ちの場合）</string>
+    <string name="acc_mail">メール</string>
+    <string name="acc_calendar">カレンダー</string>
+    <string name="acc_contacts">連絡先</string>
+    <string name="acc_password">App 用パスワード</string>
+    <string name="acc_password_note">Mac が求めるのは普段のパスワードではなく、このパスワードです。Apple のページで作成してコピーし、Mac に求められたらメニューの「%1$s」を選んでください。アカウントには 2 ファクタ認証が必要です。iDroMac はパスワードを保存しません。</string>
+    <string name="acc_create">Apple のページで作成</string>
+    <string name="acc_not">できないこと</string>
+    <string name="acc_not_note">システム設定の Apple Account でのサインインと、それが必要な App Store、iCloud Drive、写真、メッセージ、FaceTime です。仮想 Mac については、macOS 15 以降の Mac 本体上でのみ Apple が対応しており、App Store はそこでも使えません。</string>
+    <string name="acc_add">この Mac に追加</string>
+    <string name="acc_bad_email">メールアドレスをすべて入力してください。</string>
+    <string name="acc_nothing">メール（iCloud のアドレスが必要）、カレンダー、連絡先のうち 1 つ以上を選んでください。</string>
+    <string name="acc_terminal">Mac でターミナルは開いていますか？</string>
+    <string name="acc_terminal_note">iDroMac がそこに 1 行入力し、アカウントの設定を取り込みます。先にターミナルのウインドウをクリックしてください。開いていない場合は「アプリケーション」&gt;「ユーティリティ」にあります。Mac のキーボードは U.S. か ABC にしてください。</string>
+    <string name="acc_type">入力する</string>
+    <string name="acc_has">設定が Mac に届きました</string>
+    <string name="acc_has_note">Mac のシステム設定で「一般」&gt;「デバイス管理」を開きます（macOS 14 以前は「プライバシーとセキュリティ」&gt;「プロファイル」、macOS 12 は「プロファイル」）。「iCloud」をダブルクリックして「インストール」を選び、パスワードを求められたら App 用パスワードを使ってください。</string>
+    <string name="acc_missed">Mac が設定を取り込みませんでした</string>
+    <string name="acc_missed_note">ターミナルが前面になかったか、Mac がインターネットに接続されていない可能性があります。もう一度お試しください。</string>
+    <string name="setup_what">次の起動は、デスクトップの出ない短いものです。macOS が自身のシングルユーザモードでディスクを開き、iDroMac がそこでこのアカウントを作らせ、パスワードを確かめます。成功したときだけ言語の画面と設定アシスタントを省き、Mac は自動で再起動します。iCloud のメール、カレンダー、連絡先は、後から起動中の Mac のメニューで追加できます。</string>
+    <string name="acc_subtitle">メール、カレンダー、連絡先</string>
 </resources>

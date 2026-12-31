@@ -20,7 +20,8 @@ iDroMac runs Apple silicon macOS on Android phones and tablets. The app installs
 - **Installs in the background.** Use other apps or turn the display off while macOS downloads and installs. A lost connection is waited for, and the download continues from where it was, also after the app was closed.
 - **Recommended settings** for the macOS version you choose: memory, CPU cores, disk size, resolution, engine and driver.
 - **macOS setup in the app.** Language, region and account are answered before the Mac starts.
-- **Suspend and resume**, larger disks, Wi-Fi and Apple Account menus, typing copied text.
+- **Suspend and resume**, larger disks, a Wi-Fi menu, typing copied text.
+- **iCloud Mail, Calendar and Contacts** in the Mac's own apps, added from the menu of the running Mac with an app-specific password. Signing in to an Apple Account in System Settings, and with it the App Store, iCloud Drive, Messages and FaceTime, does not work in this Mac.
 - **Touch** that is direct, native or like a trackpad, with two-finger scrolling.
 - **GPU drivers:** download or import Turnip in the app.
 - **Seven languages:** English (the default), Indonesian, Japanese, Simplified Chinese, Thai, Hong Kong Chinese and Filipino. Change it in Settings. Native speakers have not checked the translations yet, so corrections are welcome.

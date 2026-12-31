@@ -249,8 +249,6 @@
     <string name="dialog_discard">ทิ้ง</string>
     <string name="about_idream">การขยายดิสก์และสัญญาณรีเฟรช: แนวคิดจาก iDream</string>
     <string name="about_original">พัฒนาต่อจาก Hiramasa โดย ushiushim0</string>
-    <string name="apple_account_copy">คัดลอกที่อยู่ iCloud</string>
-    <string name="apple_account_message">Mac เครื่องนี้ลงชื่อเข้าใช้บัญชี Apple ในการตั้งค่าระบบหรือ App Store ไม่ได้ สำหรับ Mac เสมือน Apple รองรับเฉพาะบนคอมพิวเตอร์ Mac ที่ทั้งสองฝั่งเป็น macOS 15 ขึ้นไป และไม่รองรับ App Store เลย\n\niCloud บนเว็บไม่มีข้อจำกัดนี้ ให้คัดลอกที่อยู่ เปิด Safari ใน Mac แตะแถบที่อยู่ แล้วเลือก “%1$s” ในเมนูนี้</string>
     <string name="boot_setup_early">macOS ยังไม่ได้สร้างโฟลเดอร์ของตัวเอง จึงไม่มีการเปลี่ยนแปลงใด ๆ ให้เริ่ม Mac หนึ่งครั้ง รอหน้าเลือกภาษา ปิดเครื่อง แล้วตั้งค่าอีกครั้งจากหน้าหลัก</string>
     <string name="boot_setup_end">กำลังตั้งค่า macOS (3 จาก 3): กำลังเริ่มใหม่… %1$d วินาที</string>
     <string name="boot_setup_failed">ตั้งค่าไม่สำเร็จ Mac จะเริ่มเหมือนเดิมพร้อมหน้าตั้งค่าของตัวเอง การแชร์บันทึกจากหน้าหลักช่วยหาสาเหตุได้</string>
@@ -258,7 +256,6 @@
     <string name="boot_setup_not">macOS เริ่มตามปกติโดยไม่ได้ตั้งค่า คุณลองอีกครั้งได้จากหน้าหลัก</string>
     <string name="boot_setup_start">กำลังตั้งค่า macOS (1 จาก 3): กำลังเริ่มในโหมดผู้ใช้คนเดียว… %1$d วินาที</string>
     <string name="boot_setup_write">กำลังตั้งค่า macOS (2 จาก 3): กำลังสร้างบัญชีของคุณ… %1$d วินาที</string>
-    <string name="copied">คัดลอกแล้ว เปิด Safari ใน Mac แตะแถบที่อยู่ แล้วเลือก “พิมพ์ข้อความที่คัดลอก” ในเมนูนี้</string>
     <string name="device_again">ตรวจอีกครั้ง</string>
     <string name="device_android">ระบบ</string>
     <string name="device_answer_care">ใช้ macOS ได้ แต่มีข้อจำกัด</string>
@@ -393,7 +390,6 @@
     <string name="setup_unreadable">iDroMac อ่านดิสก์นี้ไม่ได้ ไม่มีการเปลี่ยนแปลงใด ๆ ให้เริ่ม Mac แล้วตั้งค่าใน macOS การแชร์บันทึกช่วยหาสาเหตุได้</string>
     <string name="setup_untested">คุณสมบัติทดลอง หากขั้นใดล้มเหลวจะย้อนกลับ และ macOS จะถามเองเหมือนเดิม</string>
     <string name="setup_wait_install">กำลังติดตั้ง macOS โปรดรอจนเสร็จ</string>
-    <string name="setup_what">การเริ่มครั้งถัดไปจะสั้นและไม่มีเดสก์ท็อป macOS จะเปิดดิสก์ในโหมดผู้ใช้คนเดียวของตัวเอง แล้ว iDroMac จะให้สร้างบัญชีนี้และลองรหัสผ่าน เมื่อสำเร็จเท่านั้นจึงจะข้ามหน้าเลือกภาษาและผู้ช่วยตั้งค่า แล้ว Mac จะเริ่มใหม่เอง เพิ่มบัญชี Apple ได้ภายหลังในการตั้งค่าระบบ</string>
     <string name="setup_wrong_account">ชื่อบัญชีต้องขึ้นต้นด้วยตัวพิมพ์เล็ก a ถึง z ตามด้วยตัวพิมพ์เล็ก ตัวเลข - หรือ _ ชื่ออย่าง admin หรือ root ใช้ไม่ได้</string>
     <string name="setup_wrong_again">รหัสผ่านทั้งสองช่องไม่ตรงกัน</string>
     <string name="setup_wrong_name">พิมพ์ชื่อเต็ม</string>
@@ -465,4 +461,27 @@
     <string name="home_install_stopped">การติดตั้งครั้งล่าสุดหยุดลง</string>
     <string name="home_install_stopped_body">ส่วนที่ดาวน์โหลดแล้วยังเก็บไว้ ลองอีกครั้งได้โดยไม่ต้องดาวน์โหลดซ้ำ หากหยุดอีก โปรดแชร์บันทึกการติดตั้งให้ผู้พัฒนา</string>
     <string name="steps_install_note">เลือกเวอร์ชัน ใช้การตั้งค่าที่แนะนำ แล้วแตะติดตั้ง จากนั้นใช้แอปอื่นหรือปิดหน้าจอได้ ดูความคืบหน้าได้ในการแจ้งเตือน</string>
+    <string name="acc_yours">บัญชีของคุณ</string>
+    <string name="acc_email">บัญชี Apple (ที่อยู่อีเมล)</string>
+    <string name="acc_mail_address">ที่อยู่ iCloud Mail หากมี</string>
+    <string name="acc_mail">เมล</string>
+    <string name="acc_calendar">ปฏิทิน</string>
+    <string name="acc_contacts">รายชื่อ</string>
+    <string name="acc_password">รหัสผ่านเฉพาะแอป</string>
+    <string name="acc_password_note">Mac จะขอรหัสผ่านแบบนี้ ไม่ใช่รหัสผ่านปกติของคุณ สร้างได้ที่หน้าเว็บของ Apple แล้วคัดลอกไว้ เมื่อ Mac ถาม ให้เลือก “%1$s” ในเมนู บัญชีของคุณต้องใช้การตรวจสอบสิทธิ์สองปัจจัย iDroMac ไม่เก็บรหัสผ่านนี้</string>
+    <string name="acc_create">สร้างที่หน้าเว็บของ Apple</string>
+    <string name="acc_not">สิ่งที่ใช้ไม่ได้</string>
+    <string name="acc_not_note">การลงชื่อเข้าที่บัญชี Apple ในการตั้งค่าระบบ และสิ่งที่ต้องใช้การลงชื่อนั้น ได้แก่ App Store, iCloud Drive, รูปภาพ, ข้อความ และ FaceTime สำหรับ Mac เสมือน Apple รองรับเฉพาะบนคอมพิวเตอร์ Mac ที่ใช้ macOS 15 ขึ้นไป ส่วน App Store ใช้ไม่ได้แม้บนเครื่องนั้น</string>
+    <string name="acc_add">เพิ่มลงใน Mac เครื่องนี้</string>
+    <string name="acc_bad_email">ใส่ที่อยู่อีเมลให้ครบ</string>
+    <string name="acc_nothing">เลือกอย่างน้อยหนึ่งอย่าง: เมล (พร้อมที่อยู่ iCloud) ปฏิทิน หรือรายชื่อ</string>
+    <string name="acc_terminal">เปิดเทอร์มินัลใน Mac แล้วหรือยัง</string>
+    <string name="acc_terminal_note">iDroMac จะพิมพ์หนึ่งบรรทัดในนั้นเพื่อดึงการตั้งค่าบัญชี คลิกที่หน้าต่างเทอร์มินัลก่อน หากยังไม่เปิด ให้หาใน Applications &gt; Utilities แป้นพิมพ์ของ Mac ต้องตั้งเป็น U.S. หรือ ABC</string>
+    <string name="acc_type">พิมพ์</string>
+    <string name="acc_has">Mac ได้รับการตั้งค่าแล้ว</string>
+    <string name="acc_has_note">ในการตั้งค่าระบบของ Mac เปิด General &gt; Device Management (macOS 14 หรือเก่ากว่า: Privacy &amp; Security &gt; Profiles, macOS 12: Profiles) ดับเบิลคลิก “iCloud” แล้วเลือก Install เมื่อถามรหัสผ่าน ให้ใช้รหัสผ่านเฉพาะแอป</string>
+    <string name="acc_missed">Mac ยังไม่ได้ดึงการตั้งค่า</string>
+    <string name="acc_missed_note">เทอร์มินัลอาจไม่ได้อยู่ด้านหน้า หรือ Mac ไม่ได้เชื่อมต่ออินเทอร์เน็ต ลองอีกครั้ง</string>
+    <string name="setup_what">การเริ่มครั้งถัดไปจะสั้นและไม่มีเดสก์ท็อป macOS จะเปิดดิสก์ในโหมดผู้ใช้คนเดียวของตัวเอง แล้ว iDroMac จะให้สร้างบัญชีนี้และลองรหัสผ่าน เมื่อสำเร็จเท่านั้นจึงจะข้ามหน้าเลือกภาษาและผู้ช่วยตั้งค่า แล้ว Mac จะเริ่มใหม่เอง เพิ่มเมล ปฏิทิน และรายชื่อของ iCloud ได้ภายหลังจากเมนูของ Mac ที่กำลังทำงาน</string>
+    <string name="acc_subtitle">เมล ปฏิทิน รายชื่อ</string>
 </resources>

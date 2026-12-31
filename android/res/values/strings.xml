@@ -272,8 +272,6 @@
     <!-- iDroMac: device check, setup, disk and more -->
     <string name="about_idream">Disk growth and refresh signal: ideas from iDream</string>
     <string name="about_original">Based on Hiramasa, by ushiushim0</string>
-    <string name="apple_account_copy">Copy iCloud address</string>
-    <string name="apple_account_message">Signing in to an Apple Account in System Settings or the App Store does not work in this Mac. For virtual Macs, Apple supports it only on a Mac computer, with macOS 15 or later on both, and never for the App Store.\n\niCloud on the web does not need that. Copy its address, open Safari in the Mac, tap the address bar, and choose “%1$s” in this menu.</string>
     <string name="boot_setup_early">macOS has not made its folders yet, so nothing was changed. Start the Mac once, wait for the language page, shut it down, then set it up again from the home screen.</string>
     <string name="boot_setup_end">Setting up macOS (3 of 3): restarting… %1$d s</string>
     <string name="boot_setup_failed">The setup did not go through. The Mac starts as before, with its own setup. Sharing the logs from the home screen helps to find out why.</string>
@@ -281,7 +279,6 @@
     <string name="boot_setup_not">macOS started as usual, without the setup. You can try it again from the home screen.</string>
     <string name="boot_setup_start">Setting up macOS (1 of 3): starting it in single-user mode… %1$d s</string>
     <string name="boot_setup_write">Setting up macOS (2 of 3): making your account… %1$d s</string>
-    <string name="copied">Copied. Open Safari in the Mac, tap its address bar, then choose “Type copied text” in this menu.</string>
     <string name="device_again">Check again</string>
     <string name="device_android">System</string>
     <string name="device_answer_care">macOS runs, with limits</string>
@@ -416,7 +413,6 @@
     <string name="setup_unreadable">Its disk is not one iDroMac can read. Nothing was changed. Start the Mac and set it up in macOS; sharing the logs helps to find out why.</string>
     <string name="setup_untested">Experimental. If a step fails, it is taken back, and macOS asks itself, as before.</string>
     <string name="setup_wait_install">macOS is being installed. Wait until it is done.</string>
-    <string name="setup_what">The next start is a short one without the desktop: macOS opens its disk in its own single-user mode, and iDroMac has it make this account there and try the password. Only then are the language page and Setup Assistant skipped, and the Mac restarts by itself. An Apple Account can be added later in System Settings.</string>
     <string name="setup_wrong_account">The account name needs small letters a to z first, then letters, digits, - or _. Names like admin or root are taken.</string>
     <string name="setup_wrong_again">The two passwords are not the same.</string>
     <string name="setup_wrong_name">Type a full name.</string>
@@ -482,4 +478,27 @@
     <string name="home_install_stopped">The last install stopped</string>
     <string name="home_install_stopped_body">What was downloaded is kept, so trying again does not download it twice. If it stops again, please share the install log with the developer.</string>
     <string name="steps_install_note">Choose a version, keep the recommended settings and tap Install. You can then use other apps or turn the display off; the notification shows how far it is.</string>
+    <string name="acc_yours">Your account</string>
+    <string name="acc_email">Apple Account (email address)</string>
+    <string name="acc_mail_address">iCloud Mail address, if you have one</string>
+    <string name="acc_mail">Mail</string>
+    <string name="acc_calendar">Calendar</string>
+    <string name="acc_contacts">Contacts</string>
+    <string name="acc_password">App-specific password</string>
+    <string name="acc_password_note">The Mac asks for this kind of password, not your usual one. Create it on Apple\'s page and copy it. When the Mac asks, choose “%1$s” in the menu. Your account needs two-factor authentication. iDroMac does not store the password.</string>
+    <string name="acc_create">Create one on Apple\'s page</string>
+    <string name="acc_not">What does not work</string>
+    <string name="acc_not_note">Signing in under Apple Account in System Settings, and what needs it: App Store, iCloud Drive, Photos, Messages and FaceTime. For virtual Macs, Apple supports that only on a Mac computer with macOS 15 or later, and the App Store not even there.</string>
+    <string name="acc_add">Add to this Mac</string>
+    <string name="acc_bad_email">Enter a full email address.</string>
+    <string name="acc_nothing">Choose at least one: Mail (with its iCloud address), Calendar or Contacts.</string>
+    <string name="acc_terminal">Is Terminal open in the Mac?</string>
+    <string name="acc_terminal_note">iDroMac now types one line there, which fetches the account\'s settings. Click into the Terminal window first. Not open? Find it in Applications &gt; Utilities. The Mac\'s keyboard has to be set to U.S. or ABC.</string>
+    <string name="acc_type">Type it</string>
+    <string name="acc_has">The Mac has the settings</string>
+    <string name="acc_has_note">In the Mac\'s System Settings, open General &gt; Device Management (macOS 14 and earlier: Privacy &amp; Security &gt; Profiles; macOS 12: Profiles). Double-click “iCloud” and choose Install. When it asks for a password, use the app-specific one.</string>
+    <string name="acc_missed">The Mac did not fetch the settings</string>
+    <string name="acc_missed_note">Perhaps Terminal was not in front, or the Mac has no internet connection. Try again.</string>
+    <string name="setup_what">The next start is a short one without the desktop: macOS opens its disk in its own single-user mode, and iDroMac has it make this account there and try the password. Only then are the language page and Setup Assistant skipped, and the Mac restarts by itself. iCloud Mail, Calendar and Contacts can be added later from the menu of the running Mac.</string>
+    <string name="acc_subtitle">Mail, Calendar, Contacts</string>
 </resources>

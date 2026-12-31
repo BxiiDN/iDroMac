@@ -969,14 +969,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
             @Override
             public void appleAccount() {
-                Ui.dialog(MainActivity.this, getString(R.string.menu_apple_account),
-                    getString(R.string.apple_account_message, getString(R.string.menu_type_copied)),
-                    getString(R.string.apple_account_copy), 0, () -> {
-                        getSystemService(android.content.ClipboardManager.class)
-                            .setPrimaryClip(android.content.ClipData.newPlainText("iDroMac", "https://www.icloud.com"));
-                        android.widget.Toast.makeText(MainActivity.this, R.string.copied, android.widget.Toast.LENGTH_SHORT).show();
-                    },
-                    getString(R.string.dialog_cancel));
+                startActivityForResult(new Intent(MainActivity.this, AccountActivity.class), ACCOUNT);
             }
 
             @Override
@@ -1042,11 +1035,68 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         else if (can.length() < text.length()) say = getString(R.string.type_skipped, text.length() - can.length());
         if (say != null) android.widget.Toast.makeText(this, say, android.widget.Toast.LENGTH_LONG).show();
         if (text.length() > TYPE_MAX || can.length() == 0) return;
+        type(can.toString());
+    }
+
+    private void type(String text) {
+        stopTyping();
         Keys.sticky.clear(); // a held Command would make the first letter a shortcut
         if (Keys.stickyChanged != null) Keys.stickyChanged.run();
-        typing = can.toString();
+        typing = text;
         typed = 0;
         typeNext.run();
+    }
+
+    // ---- iCloud's mail, calendar and contacts (AppleAccount) ----
+
+    private static final int ACCOUNT = 41;
+    private AppleAccount.Handout handout;
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != ACCOUNT || result != RESULT_OK || data == null || !Native.running()) return;
+        AppleAccount.Wish w = new AppleAccount.Wish();
+        w.account = data.getStringExtra("account");
+        w.mail = data.getStringExtra("mail");
+        w.wantsMail = data.getBooleanExtra("wantsMail", false);
+        w.wantsCalendar = data.getBooleanExtra("wantsCalendar", false);
+        w.wantsContacts = data.getBooleanExtra("wantsContacts", false);
+        addAccount(w);
+    }
+
+    /** Opens Terminal by Spotlight, and asks whether it is there before anything is typed into it: the Mac may be slow. */
+    private void addAccount(AppleAccount.Wish w) {
+        if (handout != null) handout.close();
+        AppleAccount.Handout[] mine = new AppleAccount.Handout[1];
+        try {
+            mine[0] = handout = new AppleAccount.Handout(w, () -> main.post(() -> {
+                if (!isFinishing() && !isDestroyed()) Ui.dialog(this, getString(R.string.acc_has), getString(R.string.acc_has_note), getString(R.string.dialog_ok), 0, null, null);
+            }));
+        } catch (java.io.IOException e) {
+            android.widget.Toast.makeText(this, String.valueOf(e.getMessage()), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        stopTyping();
+        Keys.sticky.clear();
+        if (Keys.stickyChanged != null) Keys.stickyChanged.run();
+        main.postDelayed(() -> Keys.chord(Keys.META, Keys.SPACE), 500);
+        main.postDelayed(() -> type("Terminal"), 2500);
+        main.postDelayed(() -> Keys.chord(Keys.ENTER), 5500);
+        main.postDelayed(() -> askTerminal(w, mine[0]), 7500);
+    }
+
+    private void askTerminal(AppleAccount.Wish w, AppleAccount.Handout from) {
+        if (isFinishing() || isDestroyed() || !Native.running() || from != handout) return;
+        android.app.Dialog d = Ui.dialog(this, getString(R.string.acc_terminal), getString(R.string.acc_terminal_note), getString(R.string.acc_type), 0, () -> {
+            type(from.command(Catalog.majorOf(mac.osName())) + "\n");
+            main.postDelayed(() -> {
+                if (from.taken() || from != handout || isFinishing() || isDestroyed()) return;
+                from.close();
+                Ui.dialog(this, getString(R.string.acc_missed), getString(R.string.acc_missed_note), getString(R.string.inst_again), 0, () -> addAccount(w), getString(R.string.dialog_cancel));
+            }, 45_000);
+        }, getString(R.string.dialog_cancel));
+        d.setCanceledOnTouchOutside(false);
     }
 
     @Override
@@ -1163,6 +1213,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         p.gravity = gravity;
         p.setMargins(m[0], m[1], m[2], m[3]);
         root.post(() -> hud.setLayoutParams(p));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (handout != null) handout.close();
+        super.onDestroy();
     }
 
     @Override
