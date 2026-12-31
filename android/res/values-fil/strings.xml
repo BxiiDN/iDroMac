@@ -139,14 +139,11 @@
     <string name="inst_keep_going">Ituloy</string>
     <string name="err_cancelled">Kinansela. Itinago ang na-download na bahagi para sa susunod.</string>
     <string name="err_keep_download">Hindi maitago ang download.</string>
-    <string name="err_download_failed">Paulit-ulit na hindi natuloy ang download.</string>
     <string name="err_server">Sumagot ang server ng Apple ng %1$d.</string>
     <string name="err_rom">Hindi makuha ang boot ROM mula sa Apple. Online ba ang device?</string>
     <string name="err_restore_failed">Hindi natuloy ang restore.</string>
     <string name="err_stopped">Huminto ang Mac habang nire-restore.</string>
     <string name="err_share_log">I-tap ang “Ibahagi ang install log” sa ibaba at ipadala sa developer (GitHub issue o Reddit): naroon ang dahilan.</string>
-    <string name="home_install_stopped">Biglang huminto ang huling pag-install</string>
-    <string name="home_install_stopped_body">Nagsara ang iDroMac habang ini-install ang macOS. Nasa install log ang dahilan: pakibahagi ito sa developer.</string>
     <string name="home_install_stopped_dismiss">Isara</string>
     <string name="exit_low_memory">Inihinto ng Android ang iDroMac para magpalaya ng memory (%1$d MB ang gamit nito). Subukan ang mas maliit na memory para sa Mac, o isara ang ibang app.</string>
     <string name="exit_crashed">Nag-crash ang iDroMac (signal %1$d).</string>
@@ -442,7 +439,6 @@
     <string name="steps_ready_note">Ikonekta ang charger at gumamit ng Wi-Fi. Magda-download ang %1$s ng mga %2$s at kailangan nito ng %3$s na libreng storage habang ini-install.</string>
     <string name="steps_free">Magbakante ng storage</string>
     <string name="steps_install">I-install ang macOS</string>
-    <string name="steps_install_note">Pumili ng bersyon, panatilihin ang mga inirerekomendang setting at i-tap ang I-install. Makikita roon ang natitirang oras. Iwanang bukas ang iDroMac hanggang matapos.</string>
     <string name="steps_account">I-set up ang account mo</string>
     <string name="steps_account_note">Piliin ang wika, rehiyon, pangalan at password dito sa app. Lalaktawan ng macOS ang sarili nitong mga pahina ng setup, na mabagal sa device na ito.</string>
     <string name="steps_start">Simulan ang Mac mo</string>
@@ -453,4 +449,20 @@
     <string name="steps_tip_touch">Sa direktang pointer o trackpad, dalawang daliri ang pang-scroll, at right-click ang pag-tap ng dalawang daliri.</string>
     <string name="steps_tip_off">Tapos na? I-suspend para maituloy mamaya, o i-shut down mula sa Apple menu. Laging i-shut down bago i-update ang iDroMac.</string>
     <string name="steps_tip_keep">Kapag in-uninstall ang iDroMac, made-delete ang lahat ng Mac dito. Magtabi ng kopya ng mahahalagang file sa ibang lugar.</string>
+    <string name="inst_wait_net">Naghihintay ng internet. Kusa itong magpapatuloy.</string>
+    <string name="inst_wait_wifi">Naghihintay ng Wi-Fi para makatipid sa mobile data. Kusa itong magpapatuloy.</string>
+    <string name="inst_wait_space">Puno na ang storage. Magbakante ng %1$s at kusa itong magpapatuloy.</string>
+    <string name="inst_use_mobile">Gumamit ng mobile data</string>
+    <string name="inst_background_title">Puwede mong iwan ang screen na ito</string>
+    <string name="inst_background_note">Gumamit ng ibang app o patayin ang display: tuloy ang pag-download at pag-install. Kapag naputol ang koneksyon, magpapatuloy ang download kung saan ito huminto. Para mas sigurado, ikonekta ang charger at payagan ang mga setting sa ibaba.</string>
+    <string name="inst_background">Ituloy sa background</string>
+    <string name="inst_allow_background">Payagang tumakbo sa background</string>
+    <string name="inst_allow_autostart">Payagan ang Autostart</string>
+    <string name="inst_again">Subukan ulit</string>
+    <string name="service_channel_install">Mga pag-install ng macOS</string>
+    <string name="service_go_on_title">Handa nang i-install ang %1$s</string>
+    <string name="service_go_on">Ligtas ang na-download. I-tap para magpatuloy: pinapayagan lang ng Android na magsimula ang pag-install kapag bukas ang iDroMac.</string>
+    <string name="home_install_stopped">Huminto ang huling pag-install</string>
+    <string name="home_install_stopped_body">Nakatabi ang na-download, kaya hindi na ito mauulit kapag sinubukan ulit. Kung huminto ulit, ibahagi ang install log sa developer.</string>
+    <string name="steps_install_note">Pumili ng bersyon, panatilihin ang mga inirerekomendang setting at i-tap ang I-install. Puwede ka nang gumamit ng ibang app o patayin ang display; makikita sa notification ang progreso.</string>
 </resources>

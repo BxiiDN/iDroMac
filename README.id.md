@@ -17,6 +17,7 @@ iDroMac menjalankan macOS Apple silicon di HP dan tablet Android. macOS dipasang
 - **Delapan tema:** Gelap, Terang, Hitam (untuk layar OLED), Laut, Hutan, Senja, Kertas, dan Sakura. Bisa juga mengikuti mode gelap Android.
 - **Cek Device** (Device Check). Memeriksa prosesor, memori, penyimpanan, dan GPU, lalu menilai tiap versi macOS dari 12 sampai 27: Baik, Terbatas, Perlu tindakan, atau Tidak.
 - **Langkah** (Steps). Panduan dari memeriksa perangkat sampai Mac berjalan. Aplikasi tahu langkah mana yang sudah selesai dan membuka langkah berikutnya.
+- **Pemasangan di latar belakang.** Buka aplikasi lain atau matikan layar selama macOS diunduh dan dipasang. Kalau koneksi putus, aplikasi menunggu, lalu unduhan dilanjutkan dari posisi terakhir, juga setelah aplikasi tertutup.
 - **Pengaturan yang disarankan** untuk versi macOS yang dipilih: memori, inti CPU, ukuran disk, resolusi, mesin, dan driver.
 - **Penyiapan macOS dari aplikasi.** Bahasa, wilayah, dan akun dijawab sebelum Mac dinyalakan.
 - **Tangguhkan dan lanjutkan**, pembesaran disk, menu Wi-Fi dan Akun Apple, mengetik teks yang disalin.

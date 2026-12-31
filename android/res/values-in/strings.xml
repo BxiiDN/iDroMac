@@ -139,14 +139,11 @@
     <string name="inst_keep_going">Lanjutkan</string>
     <string name="err_cancelled">Dibatalkan. Bagian yang sudah terunduh disimpan untuk nanti.</string>
     <string name="err_keep_download">Unduhan tidak bisa disimpan.</string>
-    <string name="err_download_failed">Unduhan terus gagal.</string>
     <string name="err_server">Server Apple menjawab %1$d.</string>
     <string name="err_rom">Boot ROM tidak bisa diambil dari Apple. Apakah perangkat tersambung ke internet?</string>
     <string name="err_restore_failed">Pemasangan gagal.</string>
     <string name="err_stopped">Mac berhenti saat pemasangan.</string>
     <string name="err_share_log">Ketuk “Bagikan log pemasangan” di bawah dan kirim ke pengembang: sebabnya tertulis di sana.</string>
-    <string name="home_install_stopped">Pemasangan terakhir berhenti tiba-tiba</string>
-    <string name="home_install_stopped_body">iDroMac tertutup saat memasang macOS. Sebabnya ada di log pemasangan: tolong bagikan ke pengembang.</string>
     <string name="home_install_stopped_dismiss">Tutup</string>
     <string name="exit_low_memory">Android menghentikan iDroMac untuk mengosongkan memori (dipakai %1$d MB). Coba kecilkan memori Mac, atau tutup aplikasi lain.</string>
     <string name="exit_crashed">iDroMac berhenti karena kesalahan (sinyal %1$d).</string>
@@ -442,7 +439,6 @@
     <string name="steps_ready_note">Sambungkan pengisi daya dan pakai Wi-Fi. %1$s mengunduh sekitar %2$s dan butuh %3$s penyimpanan kosong saat dipasang.</string>
     <string name="steps_free">Kosongkan penyimpanan</string>
     <string name="steps_install">Pasang macOS</string>
-    <string name="steps_install_note">Pilih versinya, biarkan pengaturan yang disarankan, lalu ketuk Pasang. Sisa waktunya ditampilkan di sana. Biarkan iDroMac terbuka sampai selesai.</string>
     <string name="steps_account">Siapkan akun</string>
     <string name="steps_account_note">Pilih bahasa, wilayah, nama, dan kata sandi di aplikasi ini. macOS lalu melewati halaman penyiapannya sendiri, yang lambat di perangkat ini.</string>
     <string name="steps_start">Nyalakan Mac</string>
@@ -453,4 +449,20 @@
     <string name="steps_tip_touch">Dengan sentuhan langsung atau trackpad, dua jari menggulir dan ketukan dua jari adalah klik kanan.</string>
     <string name="steps_tip_off">Sudah selesai? Tangguhkan untuk melanjutkan nanti, atau matikan dari menu Apple. Selalu matikan Mac sebelum memperbarui iDroMac.</string>
     <string name="steps_tip_keep">Menghapus iDroMac ikut menghapus semua Mac di dalamnya. Simpan salinan file penting di tempat lain.</string>
+    <string name="inst_wait_net">Menunggu internet. Akan lanjut sendiri.</string>
+    <string name="inst_wait_wifi">Menunggu Wi-Fi agar kuota data Anda tidak terpakai. Akan lanjut sendiri.</string>
+    <string name="inst_wait_space">Penyimpanan penuh. Kosongkan %1$s dan proses akan lanjut sendiri.</string>
+    <string name="inst_use_mobile">Pakai data seluler</string>
+    <string name="inst_background_title">Layar ini boleh ditinggalkan</string>
+    <string name="inst_background_note">Buka aplikasi lain atau matikan layar: unduhan dan pemasangan tetap jalan. Kalau koneksi putus, unduhan dilanjutkan dari posisi terakhir. Supaya paling aman, sambungkan pengisi daya dan izinkan pengaturan di bawah.</string>
+    <string name="inst_background">Lanjutkan di latar belakang</string>
+    <string name="inst_allow_background">Izinkan berjalan di latar belakang</string>
+    <string name="inst_allow_autostart">Izinkan Mulai otomatis</string>
+    <string name="inst_again">Coba lagi</string>
+    <string name="service_channel_install">Pemasangan macOS</string>
+    <string name="service_go_on_title">%1$s siap dipasang</string>
+    <string name="service_go_on">Unduhan sudah aman. Ketuk untuk lanjut: Android hanya mengizinkan pemasangan dimulai saat iDroMac terbuka.</string>
+    <string name="home_install_stopped">Pemasangan terakhir berhenti</string>
+    <string name="home_install_stopped_body">Hasil unduhan tetap disimpan, jadi mencoba lagi tidak mengunduh dua kali. Kalau berhenti lagi, bagikan log pemasangan ke pengembang.</string>
+    <string name="steps_install_note">Pilih versinya, biarkan pengaturan yang disarankan, lalu ketuk Pasang. Setelah itu Anda boleh memakai aplikasi lain atau mematikan layar; kemajuannya terlihat di notifikasi.</string>
 </resources>

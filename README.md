@@ -17,6 +17,7 @@ iDroMac runs Apple silicon macOS on Android phones and tablets. The app installs
 - **Eight themes:** Dark, Light, Black (for OLED screens), Ocean, Forest, Dusk, Paper and Blossom. Or follow Android's dark mode.
 - **Device Check.** Looks at the processor, memory, storage and GPU, then rates every macOS version from 12 to 27: Good, Limited, To do or No.
 - **Steps.** A guide that takes you from checking the device to a running Mac. It knows which steps are done and opens the next one.
+- **Installs in the background.** Use other apps or turn the display off while macOS downloads and installs. A lost connection is waited for, and the download continues from where it was, also after the app was closed.
 - **Recommended settings** for the macOS version you choose: memory, CPU cores, disk size, resolution, engine and driver.
 - **macOS setup in the app.** Language, region and account are answered before the Mac starts.
 - **Suspend and resume**, larger disks, Wi-Fi and Apple Account menus, typing copied text.

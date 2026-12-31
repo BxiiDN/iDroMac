@@ -482,6 +482,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         display.reverseScroll = mac.reverseScroll;
         display.speed = mac.trackpadPercent / 100f;
         if (startedAt == 0) startedAt = System.currentTimeMillis();
+        if (Native.state() != Native.NOT_STARTED && runDir == null && Installer.job != null) { // it made a Mac, and can start none
+            startActivity(new Intent(this, MainActivity.class).putExtras(getIntent()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            ExitInfo.mark(this, "a Mac needs a new process after an install");
+            android.os.Process.killProcess(android.os.Process.myPid());
+            return;
+        }
         if (Native.state() != Native.NOT_STARTED) {
             // This process already runs the Mac (the activity was made again): its screen is the one it started with.
             readScreen();

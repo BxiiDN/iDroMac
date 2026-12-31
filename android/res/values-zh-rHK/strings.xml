@@ -139,14 +139,11 @@
     <string name="inst_keep_going">繼續</string>
     <string name="err_cancelled">已取消。已下載的部分會保留到下次。</string>
     <string name="err_keep_download">無法儲存下載的檔案。</string>
-    <string name="err_download_failed">下載多次失敗。</string>
     <string name="err_server">Apple 伺服器返回了 %1$d。</string>
     <string name="err_rom">無法從 Apple 取得啟動 ROM。手機是否已聯網？</string>
     <string name="err_restore_failed">恢復失敗。</string>
     <string name="err_stopped">恢復過程中 Mac 停止了。</string>
     <string name="err_share_log">請點下方的「分享安裝紀錄檔」發給開發者（GitHub Issue 或 Reddit），紀錄檔裡有原因。</string>
-    <string name="home_install_stopped">上次安裝意外中斷</string>
-    <string name="home_install_stopped_body">iDroMac 在安裝 macOS 時關閉了。安裝紀錄檔記錄了原因，請分享給開發者。</string>
     <string name="home_install_stopped_dismiss">關閉</string>
     <string name="exit_low_memory">Android 為釋放記憶體停止了 iDroMac（當時佔用 %1$d MB）。請減小 Mac 的記憶體，或關閉其他應用程式。</string>
     <string name="exit_crashed">iDroMac 當機了（訊號 %1$d）。</string>
@@ -442,7 +439,6 @@
     <string name="steps_ready_note">請連接充電器並使用 Wi-Fi。%1$s 需下載約 %2$s，安裝時需要 %3$s 可用空間。</string>
     <string name="steps_free">釋放儲存空間</string>
     <string name="steps_install">安裝 macOS</string>
-    <string name="steps_install_note">選擇版本，保留建議設定，然後點按「安裝」。剩餘時間會顯示在那裡。完成前請保持 iDroMac 開啟。</string>
     <string name="steps_account">設定帳戶</string>
     <string name="steps_account_note">在此應用程式中選擇語言、地區、名稱和密碼。macOS 隨後會跳過它內建的設定頁面，那些頁面在此裝置上很慢。</string>
     <string name="steps_start">啟動 Mac</string>
@@ -453,4 +449,20 @@
     <string name="steps_tip_touch">使用直接指標或觸控板時，雙指可捲動，雙指輕點為右鍵點按。</string>
     <string name="steps_tip_off">用完了？可以暫停以便稍後繼續，或從蘋果選單關機。更新 iDroMac 前請務必關機。</string>
     <string name="steps_tip_keep">解除安裝 iDroMac 會刪除其中的所有 Mac。重要檔案請在別處保留副本。</string>
+    <string name="inst_wait_net">正在等待網絡連接，之後會自動繼續。</string>
+    <string name="inst_wait_wifi">正在等待 Wi-Fi，以免消耗流動數據，之後會自動繼續。</string>
+    <string name="inst_wait_space">儲存空間已滿。釋放 %1$s 後會自動繼續。</string>
+    <string name="inst_use_mobile">使用流動數據</string>
+    <string name="inst_background_title">你可以離開此畫面</string>
+    <string name="inst_background_note">使用其他應用程式或關閉螢幕時，下載和安裝都會繼續。如果連接中斷，下載會從中斷處繼續。為了更穩妥，請連接充電器並允許下面的設定。</string>
+    <string name="inst_background">在背景繼續</string>
+    <string name="inst_allow_background">允許在背景執行</string>
+    <string name="inst_allow_autostart">允許自動啟動</string>
+    <string name="inst_again">重試</string>
+    <string name="service_channel_install">macOS 安裝</string>
+    <string name="service_go_on_title">%1$s 可以安裝了</string>
+    <string name="service_go_on">下載已儲存好。輕點以繼續：Android 只允許在 iDroMac 開啟時開始安裝。</string>
+    <string name="home_install_stopped">上次安裝已停止</string>
+    <string name="home_install_stopped_body">已下載的內容會保留，重試時不會重複下載。如果再次停止，請將安裝紀錄檔分享給開發者。</string>
+    <string name="steps_install_note">選擇版本，保留建議設定，然後點按「安裝」。之後你可以使用其他應用程式或關閉螢幕，通知中會顯示進度。</string>
 </resources>

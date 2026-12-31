@@ -544,12 +544,13 @@ final class Machines {
         e.commit();
     }
 
-    /** Names the folder of the Mac being installed, while NewMacActivity installs one. */
+    /** Names the folder of the Mac being installed, while {@link Installer} makes one. */
     static File installingFile(Context c) {
         return new File(c.getFilesDir(), "installing");
     }
 
-    /** The folder of the Mac being installed, or null. A Mac whose install was cut short (its process ended) is deleted. */
+    /** The folder of the Mac being installed, or null. A Mac whose install was cut short (its process ended) and does not go on
+        by itself is deleted. */
     static File installing(Context c) {
         File f = installingFile(c);
         if (!f.exists()) return null;
@@ -559,7 +560,11 @@ final class Machines {
         } catch (Exception e) {
             return null;
         }
-        if (vmAlive(c)) return dir;
+        if (vmAlive(c) || Installer.pending(c)) return dir;
+        if (new File(dir, INSTALLED).exists()) { // it was all there already
+            f.delete();
+            return null;
+        }
         if (dir.getParentFile() != null && dir.getParentFile().equals(new File(c.getFilesDir(), "machines"))) forget(c, dir);
         long started = f.lastModified();
         f.delete();

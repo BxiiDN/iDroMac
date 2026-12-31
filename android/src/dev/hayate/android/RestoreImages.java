@@ -115,7 +115,7 @@ final class RestoreImages {
 
     private static void confirm(Activity a, LinearLayout card, Image i) {
         // The install reads the image to its end.
-        if (Machines.installingFile(a).exists() && Machines.vmAlive(a)) {
+        if (Machines.installing(a) != null) {
             android.widget.Toast.makeText(a, R.string.images_busy, android.widget.Toast.LENGTH_LONG).show();
             return;
         }

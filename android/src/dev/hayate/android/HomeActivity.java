@@ -139,6 +139,7 @@ public final class HomeActivity extends Activity {
         getWindow().setNavigationBarContrastEnforced(false);
         needsDriver = needsDriver && GpuDrivers.listInstalled(this).isEmpty(); // back from the drivers, maybe with one
         resumed = true;
+        Installer.wake(this); // an install whose process has ended goes on
         refresh();
         lookAtSetups();
         watch();
@@ -155,17 +156,18 @@ public final class HomeActivity extends Activity {
     private long lookShown;
     private final Runnable look = this::look;
 
-    /** While a Mac runs, it may be suspended, shut down or stop with this screen open, and the picture of one just left is
+    /** An install goes on, and ends, with this screen open. While a Mac runs, it may be suspended, shut down or stop with this screen open, and the picture of one just left is
      *  still being written. */
     private void watch() {
         root.removeCallbacks(look);
-        if (resumed && running != null) root.postDelayed(look, 900);
+        if (resumed && (running != null || installing != null)) root.postDelayed(look, 900);
     }
 
     private void look() {
         if (!resumed) return;
         Machines.Mac m = current();
-        if (!java.util.Objects.equals(running, Machines.running(this)) || m != null && LastLook.taken(m.dir) != lookShown) refresh();
+        if (!java.util.Objects.equals(installing, Machines.installing(this)) || !java.util.Objects.equals(running, Machines.running(this)) || m != null && LastLook.taken(m.dir) != lookShown) refresh();
+        else if (installNow != null) sayInstall();
         watch();
     }
 
@@ -345,6 +347,17 @@ public final class HomeActivity extends Activity {
 
     /** What the whole app has to say first, whichever Mac stands here. */
     private void notices(LinearLayout words) {
+        installNow = null;
+        if (installing != null) {
+            installNow = Ui.tnum(Ui.text(this, "", 14, Ui.TEXT));
+            installNow.setPadding(dp(16), dp(12), dp(16), dp(12));
+            installNow.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.RIPPLE), glass(20), Ui.round(0xffffffff, 20)));
+            installNow.setOnClickListener(v -> newMac());
+            sayInstall();
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            p.bottomMargin = dp(16);
+            words.addView(installNow, p);
+        }
         if (installing == null && Machines.installStoppedFile(this).exists()) {
             words.addView(installStoppedNote());
             Ui.spacer(words, 16);
@@ -650,7 +663,16 @@ public final class HomeActivity extends Activity {
         }
     }
 
-    /** The last install's process ended mid-way (a crash): what happened, and its log to share. */
+    /** How far the install is, wherever it runs. */
+    private TextView installNow;
+
+    private void sayInstall() {
+        String s = Installer.now(this).trim();
+        installNow.setText(s);
+        installNow.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    /** The last install failed, or its process ended mid-way (a crash): what happened, a way to try again, and its log to share. */
     private View installStoppedNote() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
@@ -667,6 +689,13 @@ public final class HomeActivity extends Activity {
         TextView b = Ui.text(this, (why.isEmpty() ? "" : why + "\n") + getString(R.string.home_install_stopped_body), 14, Ui.DIM);
         b.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 12));
         c.addView(b);
+        if (Installer.canRetry(this) && running == null) {
+            c.addView(Ui.button(this, R.drawable.ic_refresh, getString(R.string.inst_again), Ui.PRIMARY, v -> {
+                Machines.endIdleVm(this);
+                startActivity(new Intent(this, NewMacActivity.class).putExtra(NewMacActivity.AGAIN, true));
+            }), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            Ui.spacer(c, 8);
+        }
         c.addView(Ui.button(this, R.drawable.ic_share, getString(R.string.logs_share_install), Ui.SELECTED,
             v -> LogShare.share(this, "install.log")),
             new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

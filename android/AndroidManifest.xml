@@ -12,7 +12,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- says in the Mac's menu how it is connected -->
+    <!-- An install goes on with the screen off, after its process was ended, and after a restart (Installer, InstallJob). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- says in the Mac's menu how it is connected; an install waits for the connection -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
         android:name=".App"
@@ -115,7 +119,12 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="A virtual machine the user runs: its guest keeps running while another app is in front." />
+                android:value="A virtual machine the user runs: its guest keeps running, and macOS is downloaded and installed on it, while another app is in front." />
         </service>
+        <service
+            android:name=".InstallJob"
+            android:exported="false"
+            android:process=":vm"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

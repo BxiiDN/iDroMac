@@ -139,14 +139,11 @@
     <string name="inst_keep_going">ทำต่อ</string>
     <string name="err_cancelled">ยกเลิกแล้ว ส่วนที่ดาวน์โหลดแล้วเก็บไว้ใช้ครั้งหน้า</string>
     <string name="err_keep_download">เก็บไฟล์ที่ดาวน์โหลดไว้ไม่ได้</string>
-    <string name="err_download_failed">ดาวน์โหลดไม่สำเร็จหลายครั้ง</string>
     <string name="err_server">เซิร์ฟเวอร์ของ Apple ตอบกลับ %1$d</string>
     <string name="err_rom">ดึงบูต ROM จาก Apple ไม่ได้ อุปกรณ์ออนไลน์อยู่หรือไม่</string>
     <string name="err_restore_failed">การกู้คืนไม่สำเร็จ</string>
     <string name="err_stopped">Mac หยุดทำงานระหว่างการกู้คืน</string>
     <string name="err_share_log">แตะ “แชร์บันทึกการติดตั้ง” ด้านล่างแล้วส่งให้ผู้พัฒนา (GitHub issue หรือ Reddit) สาเหตุอยู่ในบันทึกนั้น</string>
-    <string name="home_install_stopped">การติดตั้งครั้งล่าสุดหยุดโดยไม่คาดคิด</string>
-    <string name="home_install_stopped_body">iDroMac ปิดตัวลงขณะติดตั้ง macOS สาเหตุอยู่ในบันทึกการติดตั้ง โปรดแชร์ให้ผู้พัฒนา</string>
     <string name="home_install_stopped_dismiss">ปิด</string>
     <string name="exit_low_memory">Android หยุด iDroMac เพื่อคืนหน่วยความจำ (ใช้อยู่ %1$d MB) ลองลดหน่วยความจำของ Mac หรือปิดแอปอื่น</string>
     <string name="exit_crashed">iDroMac ขัดข้อง (สัญญาณ %1$d)</string>
@@ -442,7 +439,6 @@
     <string name="steps_ready_note">เสียบที่ชาร์จและใช้ Wi-Fi โดย %1$s จะดาวน์โหลดประมาณ %2$s และต้องมีพื้นที่ว่าง %3$s ขณะติดตั้ง</string>
     <string name="steps_free">เพิ่มพื้นที่ว่าง</string>
     <string name="steps_install">ติดตั้ง macOS</string>
-    <string name="steps_install_note">เลือกเวอร์ชัน ใช้การตั้งค่าที่แนะนำ แล้วแตะติดตั้ง เวลาที่เหลือจะแสดงอยู่ที่นั่น เปิด iDroMac ทิ้งไว้จนกว่าจะเสร็จ</string>
     <string name="steps_account">ตั้งค่าบัญชีของคุณ</string>
     <string name="steps_account_note">เลือกภาษา ภูมิภาค ชื่อ และรหัสผ่านในแอปนี้ แล้ว macOS จะข้ามหน้าตั้งค่าของตัวเองซึ่งช้าบนอุปกรณ์นี้</string>
     <string name="steps_start">เริ่ม Mac</string>
@@ -453,4 +449,20 @@
     <string name="steps_tip_touch">เมื่อใช้ตัวชี้โดยตรงหรือแทร็คแพด ใช้สองนิ้วเพื่อเลื่อน และแตะสองนิ้วเพื่อคลิกขวา</string>
     <string name="steps_tip_off">ใช้เสร็จแล้วหรือยัง พักเครื่องเพื่อทำต่อภายหลัง หรือปิดเครื่องจากเมนู Apple และปิดเครื่องทุกครั้งก่อนอัปเดต iDroMac</string>
     <string name="steps_tip_keep">การถอนการติดตั้ง iDroMac จะลบ Mac ทุกเครื่องในแอป โปรดเก็บสำเนาไฟล์สำคัญไว้ที่อื่น</string>
+    <string name="inst_wait_net">กำลังรออินเทอร์เน็ต แล้วจะทำต่อเอง</string>
+    <string name="inst_wait_wifi">กำลังรอ Wi-Fi เพื่อประหยัดเน็ตมือถือ แล้วจะทำต่อเอง</string>
+    <string name="inst_wait_space">พื้นที่จัดเก็บเต็ม เพิ่มพื้นที่ว่าง %1$s แล้วจะทำต่อเอง</string>
+    <string name="inst_use_mobile">ใช้เน็ตมือถือ</string>
+    <string name="inst_background_title">ออกจากหน้านี้ได้</string>
+    <string name="inst_background_note">ใช้แอปอื่นหรือปิดหน้าจอได้ การดาวน์โหลดและการติดตั้งจะทำต่อไป หากการเชื่อมต่อหลุด การดาวน์โหลดจะทำต่อจากจุดเดิม เพื่อความแน่นอน ให้เสียบที่ชาร์จและอนุญาตการตั้งค่าด้านล่าง</string>
+    <string name="inst_background">ทำต่อในเบื้องหลัง</string>
+    <string name="inst_allow_background">อนุญาตให้ทำงานในเบื้องหลัง</string>
+    <string name="inst_allow_autostart">อนุญาตการเริ่มอัตโนมัติ</string>
+    <string name="inst_again">ลองอีกครั้ง</string>
+    <string name="service_channel_install">การติดตั้ง macOS</string>
+    <string name="service_go_on_title">%1$s พร้อมติดตั้งแล้ว</string>
+    <string name="service_go_on">ดาวน์โหลดเก็บไว้เรียบร้อยแล้ว แตะเพื่อทำต่อ Android ให้เริ่มติดตั้งได้เฉพาะเมื่อเปิด iDroMac อยู่</string>
+    <string name="home_install_stopped">การติดตั้งครั้งล่าสุดหยุดลง</string>
+    <string name="home_install_stopped_body">ส่วนที่ดาวน์โหลดแล้วยังเก็บไว้ ลองอีกครั้งได้โดยไม่ต้องดาวน์โหลดซ้ำ หากหยุดอีก โปรดแชร์บันทึกการติดตั้งให้ผู้พัฒนา</string>
+    <string name="steps_install_note">เลือกเวอร์ชัน ใช้การตั้งค่าที่แนะนำ แล้วแตะติดตั้ง จากนั้นใช้แอปอื่นหรือปิดหน้าจอได้ ดูความคืบหน้าได้ในการแจ้งเตือน</string>
 </resources>

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,7 +14,6 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -24,59 +24,23 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import java.io.File;
-import java.io.InputStream;
-import java.io.RandomAccessFile;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 /**
- * A new Mac: choose a macOS (a series, then its version), name the Mac and size it; then the restore
- * image is downloaded from Apple (resuming), the boot ROM fetched, the Mac's files made, and macOS
- * restored on it over DFU/USB (Henge's installer, linked into libhayate.so).
+ * A new Mac: choose a macOS (a series, then its version), name the Mac and size it; then {@link Installer}
+ * makes it, and this screen shows how far it is. It may be left meanwhile.
  */
 public final class NewMacActivity extends Activity {
-    /** The stages shown while installing, in order. */
-    static final int ST_DOWNLOAD = 0, ST_PREPARE = 1, ST_WRITE = 2, ST_FINISH = 3, STAGES = 4;
+    private static final int ST_DOWNLOAD = Installer.ST_DOWNLOAD, ST_PREPARE = Installer.ST_PREPARE, STAGES = Installer.STAGES;
     /** Rough minutes for each stage on a flagship phone (the download's comes from its size). */
     private static final int[] MINUTES = {0, 3, 10, 10}; // a Fold7 takes 1, 3 and 7 for macOS 27.2
 
-    /** An install in this process: its thread writes, the screen reads twice a second. */
-    static final class Job {
-        final Catalog.Release release;
-        final String name;
-        final boolean local;
-        volatile int stage = ST_DOWNLOAD;
-        volatile double fraction = -1;
-        volatile String detail = "";
-        volatile int minutesLeft = -1;
-        volatile boolean cancelled, finished, ok;
-        volatile String message = "";
-        /** The new Mac's folder, and whether the phone's own driver can't draw it (known at the end). */
-        volatile File dir;
-        volatile boolean vkTooOld;
-        final long[] stageStart = new long[STAGES];
-        volatile long ended;
+    /** How many of these screens there are, and whether one is in front. */
+    static volatile int open;
+    static volatile boolean visible;
 
-        Job(Catalog.Release release, String name, boolean local) {
-            this.release = release;
-            this.name = name;
-            this.local = local;
-        }
-
-        void at(int stage, double fraction, String detail, int minutesLeft) {
-            if (stage != this.stage || stageStart[stage] == 0) stageStart[stage] = System.currentTimeMillis();
-            this.stage = stage;
-            this.fraction = fraction;
-            this.detail = detail;
-            this.minutesLeft = minutesLeft;
-        }
-    }
-
-    static volatile Job job;
+    /** Install once more what failed, as it was asked for. */
+    static final String AGAIN = "again";
 
     /** The build to have chosen when the screen opens (DeviceActivity). */
     static final String BUILD = "build";
@@ -110,15 +74,17 @@ public final class NewMacActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        if (job != null) {
+        open++;
+        if (Installer.job == null && Installer.pending(this)) { // its process ended: it goes on
+            MacService.startInstall(this, Installer.name(this));
+            Installer.resume(this, false);
+        }
+        if (Installer.job != null) {
             progress();
             return;
         }
         if (Native.state() != Native.NOT_STARTED) {
-            startActivity(new Intent(this, NewMacActivity.class).putExtra(BUILD, getIntent().getStringExtra(BUILD)));
-            finish();
-            ExitInfo.mark(this, "a new Mac needs a new process");
-            android.os.Process.killProcess(android.os.Process.myPid());
+            afresh(new Intent(this, NewMacActivity.class).putExtra(BUILD, getIntent().getStringExtra(BUILD)).putExtra(AGAIN, getIntent().getBooleanExtra(AGAIN, false)));
             return;
         }
         series = Catalog.load(this);
@@ -129,6 +95,8 @@ public final class NewMacActivity extends Activity {
         cpuLacks = Native.cpuLacks();
         boolean asked = choose(getIntent().getStringExtra(BUILD));
         chooser();
+        Installer.Job again = saved == null && getIntent().getBooleanExtra(AGAIN, false) ? Installer.again(this) : null;
+        if (again != null) begin(again);
         if (debug) debugInstall(getIntent());
         Context app = getApplicationContext();
         new Thread(() -> {
@@ -148,7 +116,23 @@ public final class NewMacActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Ui.styleWindow(this, Ui.PAGE);
+        visible = true;
+        if (Installer.job != null && Installer.job.finished) Machines.installStoppedFile(this).delete(); // read here
         if (device != null && onChooser) lookAtDevice(false); // back from the drivers, maybe with one
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        visible = false;
+    }
+
+    /** Opens this screen in a new process: the engine makes one machine in each. */
+    private void afresh(Intent in) {
+        finish();
+        startActivity(in);
+        ExitInfo.mark(this, "a new Mac needs a new process");
+        android.os.Process.killProcess(android.os.Process.myPid());
     }
 
     /** Chooses the release with this build. */
@@ -391,7 +375,16 @@ public final class NewMacActivity extends Activity {
     // ---- Installing ----
 
     private void start(String name, int ram, int diskGb, boolean keep, Recommend rec) {
-        if (Native.state() != Native.NOT_STARTED || job != null) {
+        Installer.Job j = new Installer.Job(chosen, name, chosen.local(this) != null);
+        j.ramMb = ram;
+        j.diskGb = diskGb;
+        j.keepImage = keep;
+        j.recommended = rec != null;
+        begin(j);
+    }
+
+    private void begin(Installer.Job j) {
+        if (Native.state() != Native.NOT_STARTED || Installer.job != null) {
             alert(getString(R.string.new_busy_title), getString(R.string.new_busy));
             return;
         }
@@ -399,30 +392,24 @@ public final class NewMacActivity extends Activity {
             alert(getString(R.string.cpu_old_title), getString(R.string.cpu_old_body, cpuLacks));
             return;
         }
-        Catalog.Release r = chosen;
-        boolean local = r.local(this) != null;
-        long need = (local ? 0 : r.bytes) + r.installedBytes();
+        long have = new File(j.release.file(this).getPath() + ".part").length(); // what is left to download is what needs room
+        long need = (j.local ? 0 : Math.max(0, j.release.bytes - have)) + j.release.installedBytes();
         long free = new StatFs(getFilesDir().getPath()).getAvailableBytes();
         if (free < need) {
-            alert(getString(R.string.new_no_space_title), getString(R.string.new_no_space, r.name(), Ui.bytes(need), Ui.bytes(free)));
+            alert(getString(R.string.new_no_space_title), getString(R.string.new_no_space, j.release.name(), Ui.bytes(need), Ui.bytes(free)));
             return;
         }
-        onChooser = false;
-        Job j = new Job(r, name, local);
-        j.stageStart[local ? ST_PREPARE : ST_DOWNLOAD] = System.currentTimeMillis();
-        if (local) j.stage = ST_PREPARE;
-        job = j;
-        MacService.startInstall(this, name);
+        Installer.start(this, j);
+        MacService.startInstall(this, j.name);
         progress();
-        Context app = getApplicationContext();
-        new Thread(() -> install(app, j, ram, diskGb, keep, rec), "idromac-install").start();
+        // Without it Android shows nothing of an install in the background, and nothing at its end.
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
 
     /** Debug builds only, to run an install from adb (no taps there): am start -n app.imacpad6.pipa/dev.hayate.android.NewMacActivity
         --es debug_install BUILD [--es name NAME] [--es env "K=V;K=V"]. With an image that is on the phone already;
         --ez download true: image and boot ROM from Apple, as on a phone that never had a Mac. */
-    private static String debugEnv;
-    private static boolean debugFresh;
     private void debugInstall(android.content.Intent in) {
         String build = in != null ? in.getStringExtra("debug_install") : null;
         if (build == null) return;
@@ -430,8 +417,8 @@ public final class NewMacActivity extends Activity {
             for (Catalog.Release r : s.releases)
                 if (r.build.equals(build)) chosen = r;
         if (chosen == null || !chosen.build.equals(build) || chosen.local(this) == null && !in.getBooleanExtra("download", false)) return;
-        debugEnv = in.getStringExtra("env");
-        debugFresh = in.getBooleanExtra("download", false);
+        Installer.debugEnv = in.getStringExtra("env");
+        Installer.debugFresh = in.getBooleanExtra("download", false);
         String n = in.getStringExtra("name");
         start(n != null ? n : nameValue, ramMb, 48, false, null);
     }
@@ -448,8 +435,7 @@ public final class NewMacActivity extends Activity {
     private void progress() {
         onChooser = false;
         doneShown = false;
-        Job j = job;
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Installer.Job j = Installer.job;
         currentPage = new Ui.Page(this, getString(R.string.inst_title), getString(R.string.inst_subtitle, j.release.name(), j.name));
         LinearLayout col = currentPage.column;
 
@@ -458,6 +444,8 @@ public final class NewMacActivity extends Activity {
         Ui.spacer(col, 8);
         col.addView(top);
         Ui.spacer(col, 12);
+        LinearLayout[] columns = currentPage.columns();
+        col = columns[0];
 
         String[] titles = {getString(R.string.stage_download), getString(R.string.stage_prepare), getString(R.string.stage_write),
             getString(R.string.stage_finish)};
@@ -527,6 +515,7 @@ public final class NewMacActivity extends Activity {
         doneBox.setOrientation(LinearLayout.VERTICAL);
         col.addView(doneBox);
 
+        behind(columns[1]);
         cancelBtn = Ui.button(this, 0, getString(R.string.new_cancel_install), Ui.SURFACE, v -> confirmStop());
         cancelBtn.setTextColor(Ui.BAD);
         LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(
@@ -537,11 +526,76 @@ public final class NewMacActivity extends Activity {
         render();
     }
 
+    private LinearLayout behindBox;
+    private TextView mobileBtn, batteryBtn;
+
+    /** That it needs no one to look, and what helps Android and the device's maker to let it. */
+    private void behind(LinearLayout col) {
+        behindBox = Ui.card(this);
+        behindBox.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        TextView t = Ui.text(this, getString(R.string.inst_background_title), 16, Ui.TEXT);
+        t.setTypeface(Ui.medium());
+        behindBox.addView(t);
+        TextView b = Ui.text(this, getString(R.string.inst_background_note), 14, Ui.DIM);
+        b.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
+        behindBox.addView(b);
+        mobileBtn = behindButton(R.drawable.ic_wifi, R.string.inst_use_mobile, Ui.PRIMARY, v -> {
+            Installer.Job j = Installer.job;
+            if (j != null) Installer.useMobileData(getApplicationContext(), j);
+        });
+        batteryBtn = behindButton(R.drawable.ic_bolt, R.string.inst_allow_background, Ui.SELECTED, v -> allowBackground());
+        if (Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT).contains("xiaomi"))
+            behindButton(R.drawable.ic_refresh, R.string.inst_allow_autostart, Ui.SELECTED, v -> allowAutostart());
+        behindButton(R.drawable.ic_home, R.string.inst_background, Ui.SELECTED, v -> leave());
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = currentPage.wide() ? 0 : Ui.dp(this, 12);
+        col.addView(behindBox, p);
+    }
+
+    private TextView behindButton(int icon, int words, int fill, View.OnClickListener click) {
+        TextView b = Ui.button(this, icon, getString(words), fill, click);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = Ui.dp(this, 8);
+        behindBox.addView(b, p);
+        return b;
+    }
+
+    /** Android's own question: with a yes it also lets the install start again by itself after its process was ended. */
+    private void allowBackground() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getPackageName())));
+        } catch (RuntimeException e) {
+            appInfo();
+        }
+    }
+
+    /** Xiaomi's list of the apps that may start by themselves: it ends the others when they are swiped away. */
+    private void allowAutostart() {
+        try {
+            startActivity(new Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+        } catch (RuntimeException e) {
+            appInfo();
+        }
+    }
+
+    private void appInfo() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    /** The install goes on without this screen. */
+    private void leave() {
+        if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class));
+        finish();
+    }
+
     private final Runnable tick = this::render;
     private boolean doneShown;
 
     private void render() {
-        Job j = job;
+        Installer.Job j = Installer.job;
         if (j == null || stageRow == null) return;
         int cur = j.finished && j.ok ? STAGES : j.stage;
         for (int i = 0; i < STAGES; i++) {
@@ -578,6 +632,11 @@ public final class NewMacActivity extends Activity {
                 if (j.minutesLeft >= 0) stageNote[i].setText(getString(R.string.stage_left, j.minutesLeft));
             }
         }
+        behindBox.setVisibility(j.finished ? View.GONE : View.VISIBLE);
+        mobileBtn.setVisibility(j.waiting == Installer.WAIT_WIFI ? View.VISIBLE : View.GONE);
+        batteryBtn.setVisibility(getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()) ? View.GONE : View.VISIBLE);
+        // A download needs no screen; writing macOS is faster with one.
+        getWindow().getDecorView().setKeepScreenOn(!j.finished && j.stage != ST_DOWNLOAD);
         if (!j.finished) {
             int left = j.minutesLeft >= 0 ? j.minutesLeft : MINUTES[Math.min(j.stage, STAGES - 1)];
             if (j.stage == ST_DOWNLOAD && j.minutesLeft < 0) left = downloadMinutes(j.release);
@@ -588,7 +647,7 @@ public final class NewMacActivity extends Activity {
         } else if (!doneShown) {
             doneShown = true;
             if (cancelBtn != null) cancelBtn.setVisibility(View.GONE);
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (visible) Machines.installStoppedFile(this).delete(); // read here
             headline.setText(getString(j.ok ? R.string.inst_done : R.string.inst_failed));
             headline.setTextColor(j.ok ? 0xffffffff : 0xffffb0a6); // on the scene's shade
             LinearLayout box = new LinearLayout(this);
@@ -608,12 +667,17 @@ public final class NewMacActivity extends Activity {
                 Ui.spacer(box, 8);
             }
             if (!j.ok) {
+                if (Installer.canRetry(this)) {
+                    box.addView(Ui.button(this, R.drawable.ic_refresh, getString(R.string.inst_again), Ui.PRIMARY, v -> afresh(new Intent(this, NewMacActivity.class).putExtra(AGAIN, true))),
+                        new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    Ui.spacer(box, 8);
+                }
                 TextView logs = Ui.button(this, R.drawable.ic_share, getString(R.string.logs_share_install), Ui.SURFACE,
                     v -> LogShare.share(this, "install.log"));
                 box.addView(logs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 Ui.spacer(box, 8);
             }
-            TextView home = Ui.button(this, R.drawable.ic_home, getString(R.string.inst_home), Ui.PRIMARY, v -> home());
+            TextView home = Ui.button(this, R.drawable.ic_home, getString(R.string.inst_home), j.ok ? Ui.PRIMARY : Ui.SURFACE, v -> home());
             box.addView(home, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             doneBox.addView(box);
         }
@@ -623,228 +687,20 @@ public final class NewMacActivity extends Activity {
     protected void onDestroy() {
         main.removeCallbacksAndMessages(null);
         super.onDestroy();
-    }
-
-    private static int stageOf(int step) {
-        if (step <= 1) return ST_PREPARE;
-        if (step <= 3) return ST_WRITE;
-        return ST_FINISH;
-    }
-
-    private static String stepName(Context c, int step) {
-        switch (step) {
-            case 0: return c.getString(R.string.inst_step_finding);
-            case 1: return c.getString(R.string.inst_step_starting);
-            case 2: return c.getString(R.string.inst_step_writing);
-            case 3: return c.getString(R.string.inst_step_checking);
-            case 4: return c.getString(R.string.inst_step_firmware);
-            case 6:
-            case 7: return c.getString(R.string.inst_step_system);
-            default: return c.getString(R.string.inst_step_other);
-        }
-    }
-
-    /** A line in install.log (the engine appends its own after the app's). */
-    private static void logLine(Context c, String line) {
-        try (java.io.FileOutputStream out = new java.io.FileOutputStream(new File(c.getFilesDir(), "install.log"), true)) {
-            out.write((line + "\n").getBytes(StandardCharsets.UTF_8));
-        } catch (Exception ignored) {
-        }
-    }
-
-    /** The last line of install.log that says what went wrong ("ERROR: ..." from the restore), or "". */
-    private static String lastError(Context c) {
-        File log = new File(c.getFilesDir(), "install.log");
-        String found = "";
-        try (RandomAccessFile in = new RandomAccessFile(log, "r")) {
-            long len = in.length(), start = Math.max(0, len - (256 << 10));
-            byte[] b = new byte[(int) (len - start)];
-            in.seek(start);
-            in.readFully(b);
-            for (String line : new String(b, StandardCharsets.UTF_8).split("\n")) {
-                String t = line.trim();
-                if (t.startsWith("ERROR") || t.contains("error:") || t.startsWith("hengevm: signal")) found = t;
-            }
-        } catch (Exception ignored) {
-        }
-        return found.length() > 300 ? found.substring(0, 300) + "…" : found;
-    }
-
-    private static void install(Context c, Job j, int ramMb, int diskGb, boolean keepImage, Recommend rec) {
-        File dir = null;
-        try { /* a new log: what was asked, then each step; a failure before the engine starts is in it too */
-            Files.write(new File(c.getFilesDir(), "install.log").toPath(), ("iDroMac install: " + j.release.name() + ", " + ramMb
-                + " MB RAM, " + diskGb + " GB disk, " + new java.util.Date() + "\n").getBytes(StandardCharsets.UTF_8));
-        } catch (Exception ignored) {
-        }
-        try {
-            dir = Machines.newDir(c, j.name);
-            j.dir = dir;
-            Files.write(Machines.installingFile(c).toPath(), dir.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
-            Machines.installStoppedFile(c).delete();
-            File ipsw = j.release.local(c);
-            boolean downloaded = ipsw == null;
-            if (downloaded) {
-                RestoreImages.noteDownload(c, j.release.build, keepImage);
-                ipsw = download(c, j);
-            }
-            if (j.cancelled) throw new Exception(c.getString(R.string.err_cancelled));
-            logLine(c, "idromac: " + (downloaded ? "downloaded " : "using ") + ipsw.getName() + " (" + (ipsw.length() >> 20) + " MB)");
-            j.at(ST_PREPARE, -1, c.getString(R.string.inst_rom_detail), -1);
-            File rom = rom(c);
-            logLine(c, "idromac: boot ROM ready (" + rom.length() + " bytes)");
-            j.at(ST_PREPARE, -1, c.getString(R.string.inst_preparing), -1);
-            String err = Native.makeMachine(dir.getPath(), diskGb);
-            if (err != null) throw new Exception(err);
-            Files.copy(rom.toPath(), new File(dir, Machines.ROM).toPath(), StandardCopyOption.REPLACE_EXISTING);
-            Machines.Mac mac = Machines.load(c, dir);
-            mac.name = j.name;
-            if (rec != null) rec.apply(mac);
-            else mac.bigCores = DeviceInfo.littleCoresHurt();
-            mac.ramMb = ramMb;
-            Machines.save(c, mac);
-            File log = new File(c.getFilesDir(), "install.log");
-            // The restore always gets 4 GB, whatever the Mac will run with: with less, iBootStage2
-            // panics while the restore ramdisk (512 MB) is loaded (issue #1: 2560 MB on a Pad 6).
-            // Henge never runs a Mac with less than 4 GB either. Guest RAM is a memfd the guest fills
-            // as it goes, so this costs only what the restore touches.
-            int restoreRam = 4096;
-            int cpus = Machines.defaultCpus();
-            Native.setEnv("HV_AFFINITY=" + Machines.affinity(DeviceInfo.littleCoresHurt()));
-            // Storage memory as the new Mac will have it unless chosen (phones with 8 GB or less).
-            Native.setEnv(Machines.ramFileEnv(c, Machines.storageMemoryForInstall(c), restoreRam));
-            Native.setEnv("HV_DIRECT=0"); // an installation has not been tried with it
-            if (debugEnv != null) Native.setEnv(debugEnv);
-            err = Native.install(dir.getPath(), ipsw.getPath(), new File(dir, "restore").getPath(), restoreRam, cpus, log.getPath());
-            if (err != null) throw new Exception(err);
-            int done = Native.installDone(), failed = Native.installFailed();
-            while (true) {
-                Thread.sleep(1000);
-                int step = Native.installStep();
-                double p = Native.installProgress();
-                if (step == done) break;
-                if (step == failed) {
-                String why = lastError(c);
-                throw new Exception(c.getString(R.string.err_restore_failed) + (why.isEmpty() ? "" : "\n" + why) + "\n" + c.getString(R.string.err_share_log));
-            }
-                if (j.cancelled) throw new Exception(c.getString(R.string.err_cancelled));
-                if (Native.state() != Native.RUNNING) {
-                    for (int i = 0; i < 90 && Native.installStep() != done; i++) Thread.sleep(1000);
-                    if (Native.installStep() == done) break;
-                    String why = Native.stopReason(), last = lastError(c);
-                    throw new Exception(c.getString(R.string.err_stopped) + (why.isEmpty() ? "" : " (" + why + ")")
-                        + (last.isEmpty() ? "" : "\n" + last) + "\n" + c.getString(R.string.err_share_log));
-                }
-                int stage = stageOf(Math.max(0, step));
-                boolean measured = step >= 2 && p > 0.01 && p < 1;
-                int left = -1;
-                if (stage != j.stage) j.at(stage, -1, "", -1);
-                long since = System.currentTimeMillis() - j.stageStart[stage];
-                if (measured && step == 2) left = (int) Math.ceil(since * (1 - p) / p / 60000.0);
-                int min = (int) (since / 60000);
-                j.at(stage, step >= 2 ? p : -1, stepName(c, step)
-                    + (step >= 2 ? " · " + c.getString(R.string.inst_progress_detail, (int) (p * 100), min) : " · " + c.getString(R.string.inst_minutes, min)), left);
-            }
-            Files.write(new File(dir, Machines.INSTALLED).toPath(), j.release.name().getBytes(StandardCharsets.UTF_8));
-            Machines.setFirstRun(dir, "new");
-            j.vkTooOld = GpuDrivers.needsDriver(c);
-            Machines.deleteTree(new File(dir, "restore"));
-            Machines.installingFile(c).delete();
-            Native.stop();
-            RestoreImages.installed(c, j.release, keepImage);
-            j.message = c.getString(R.string.inst_done_msg, j.release.name(), j.name);
-            j.ok = true;
-        } catch (Exception e) {
-            if (Native.running()) Native.stop();
-            java.io.StringWriter trace = new java.io.StringWriter();
-            e.printStackTrace(new java.io.PrintWriter(trace));
-            logLine(c, "idromac: the install failed: " + trace);
-            try { /* what this phone offers the engine, so the shared install log says it without another step */
-                logLine(c, "idromac: this phone (Device Check):\n" + Native.diagnose(c.getFilesDir().getPath()));
-            } catch (Throwable ignored) {
-            }
-            if (dir != null) Machines.forget(c, dir);
-            Machines.installingFile(c).delete();
-            j.message = e.getMessage() != null ? e.getMessage() : e.toString();
-            j.ok = false;
-        }
-        j.ended = System.currentTimeMillis();
-        j.finished = true;
-        c.stopService(new Intent(c, MacService.class));
-    }
-
-    private static File rom(Context c) throws Exception {
-        File own = new File(c.getFilesDir(), Machines.ROM);
-        if (own.length() > 100_000 && !debugFresh) return own;
-        if (!debugFresh) for (Machines.Mac m : Machines.all(c)) {
-            File r = new File(m.dir, Machines.ROM);
-            if (r.canRead() && r.length() > 100_000) {
-                Files.copy(r.toPath(), own.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                return own;
-            }
-        }
-        if (!Native.fetchRom(own.getPath())) throw new Exception(c.getString(R.string.err_rom));
-        return own;
-    }
-
-    private static File download(Context c, Job j) throws Exception {
-        File dest = j.release.file(c), part = new File(dest.getPath() + ".part");
-        for (int attempt = 1; attempt <= 20 && !j.cancelled; attempt++) {
-            try {
-                if (fetch(c, j, part)) {
-                    if (!part.renameTo(dest)) throw new Exception(c.getString(R.string.err_keep_download));
-                    return dest;
-                }
-            } catch (java.io.IOException e) {
-                j.at(ST_DOWNLOAD, -1, c.getString(R.string.inst_resuming, e.getMessage()), -1);
-                Thread.sleep(3000);
-            }
-        }
-        if (j.cancelled) throw new Exception(c.getString(R.string.err_cancelled));
-        throw new Exception(c.getString(R.string.err_download_failed));
-    }
-
-    private static boolean fetch(Context c, Job j, File part) throws Exception {
-        long have = part.length();
-        HttpURLConnection h = (HttpURLConnection) new URL(j.release.url).openConnection();
-        h.setConnectTimeout(30_000);
-        h.setReadTimeout(120_000);
-        if (have > 0) h.setRequestProperty("Range", "bytes=" + have + "-");
-        int code = h.getResponseCode();
-        if (code == 416) return true;
-        if (code != 200 && code != 206) throw new Exception(c.getString(R.string.err_server, code));
-        if (code == 200) have = 0;
-        long total = code == 206 ? have + h.getContentLengthLong() : h.getContentLengthLong();
-        if (total <= 0) total = j.release.bytes;
-        try (InputStream in = h.getInputStream(); RandomAccessFile out = new RandomAccessFile(part, "rw")) {
-            out.setLength(have);
-            out.seek(have);
-            byte[] buf = new byte[1 << 20];
-            long last = 0, startBytes = have, t0 = System.currentTimeMillis();
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                if (j.cancelled) return false;
-                out.write(buf, 0, n);
-                have += n;
-                long now = System.currentTimeMillis();
-                if (now - last > 400) {
-                    double mbps = (have - startBytes) / 1048576.0 / Math.max(0.001, (now - t0) / 1000.0);
-                    int left = (int) Math.ceil((total - have) / 1048576.0 / Math.max(0.1, mbps) / 60);
-                    j.at(ST_DOWNLOAD, have / (double) total, c.getString(R.string.inst_download_detail, Ui.bytes(have), Ui.bytes(total),
-                        String.format(java.util.Locale.US, "%.1f", mbps)), left);
-                    last = now;
-                }
-            }
-        } finally {
-            h.disconnect();
-        }
-        return have >= total;
+        open--;
+        // Left for Home another way than by its button: the process has made its machine.
+        if (isFinishing() && open == 0 && Installer.job != null && Installer.job.finished) end();
     }
 
     private void home() {
-        boolean used = Native.state() != Native.NOT_STARTED;
-        job = null;
+        if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class));
         finish();
+        end();
+    }
+
+    private void end() {
+        boolean used = Native.state() != Native.NOT_STARTED;
+        Installer.job = null;
         if (used) {
             ExitInfo.mark(this, "back to Home after an installation");
             android.os.Process.killProcess(android.os.Process.myPid());
@@ -852,7 +708,7 @@ public final class NewMacActivity extends Activity {
     }
 
     private void confirmStop() {
-        Job j = job;
+        Installer.Job j = Installer.job;
         if (j == null || j.finished) {
             home();
             return;
@@ -861,15 +717,14 @@ public final class NewMacActivity extends Activity {
             getString(R.string.inst_stop_title),
             getString(R.string.inst_stop_msg),
             getString(R.string.inst_stop), Ui.BAD, () -> {
-                j.cancelled = true;
-                if (Native.running()) Native.stop();
+                Installer.cancel(j);
             },
             getString(R.string.inst_keep_going));
     }
 
     @Override
     public void onBackPressed() {
-        Job j = job;
+        Installer.Job j = Installer.job;
         if (j == null) {
             super.onBackPressed();
             return;
@@ -878,6 +733,6 @@ public final class NewMacActivity extends Activity {
             home();
             return;
         }
-        confirmStop();
+        leave();
     }
 }
