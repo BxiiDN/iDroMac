@@ -354,6 +354,12 @@ final class Installer {
         return n != null && !n.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
     }
 
+    /** There is a connection, and one that this download may use. */
+    static boolean mayUse(Context c, Job j) {
+        NetworkCapabilities n = network(c);
+        return n != null && (j.metered || n.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED));
+    }
+
     /** What keeps the device awake while it works, so that a dark screen changes nothing. */
     private static final class Awake {
         private final PowerManager.WakeLock cpu;
@@ -387,7 +393,7 @@ final class Installer {
     }
 
     /** The server does not have it, or will not give it. */
-    private static final class Refused extends IOException {
+    static final class Refused extends IOException {
         Refused(String s) {
             super(s);
         }
@@ -437,12 +443,13 @@ final class Installer {
     private static File download(Context c, Job j, Awake awake) throws Exception {
         File dest = j.release.file(c), part = new File(dest.getPath() + ".part");
         int idle = 0, refused = 0;
+        Lines lines = new Lines();
         while (true) {
             awaitNetwork(c, j, awake);
-            long before = part.length();
+            long before = part.length() + lines.waiting();
             String why;
             try {
-                fetch(c, j, part);
+                fetch(c, j, part, lines);
                 if (!part.renameTo(dest)) throw new Exception(c.getString(R.string.err_keep_download));
                 return dest;
             } catch (Refused e) {
@@ -452,7 +459,7 @@ final class Installer {
                 why = e.getMessage() != null ? e.getMessage() : e.toString();
             }
             check(c, j);
-            if (part.length() > before) idle = refused = 0;
+            if (part.length() + lines.waiting() > before) idle = refused = 0;
             else idle++;
             logLine(c, "idromac: the download stopped at " + (part.length() >> 20) + " MB (" + why + "): going on, " + new java.util.Date());
             if (c.getFilesDir().getUsableSpace() < 64 << 20) awaitSpace(c, j, 512 << 20);
@@ -461,76 +468,130 @@ final class Installer {
         }
     }
 
-    /** Asks for what is missing and appends it; returns when the file is whole. */
-    private static void fetch(Context c, Job j, File part) throws Exception {
-        long have = part.length();
+    /** Asks for a part of the image, up to {@code to} (exclusive). */
+    static HttpURLConnection ask(Job j, long from, long to) throws IOException {
         HttpURLConnection h = (HttpURLConnection) new URL(j.release.url).openConnection();
         h.setConnectTimeout(30_000);
         h.setReadTimeout(45_000);
         h.setRequestProperty("Accept-Encoding", "identity");
-        if (have > 0) h.setRequestProperty("Range", "bytes=" + have + "-");
-        try {
-            int code = h.getResponseCode();
-            String range = h.getHeaderField("Content-Range"); // "bytes 5-9/10", or "bytes */10" with 416
-            long whole = -1;
-            if (range != null) try {
-                whole = Long.parseLong(range.substring(range.lastIndexOf('/') + 1).trim());
-            } catch (NumberFormatException ignored) {
-            }
-            if (code == 416) {
-                if (whole < 0 || have == whole) return;
-                if (have > whole) shortenTo(part, 0); // not a part of this image
-                throw new IOException("416");
-            }
-            if (code != 200 && code != 206) {
-                String s = c.getString(R.string.err_server, code);
-                if (code >= 400 && code < 500 && code != 408 && code != 425 && code != 429) throw new Refused(s);
-                throw new IOException(s);
-            }
-            if (code == 206 && have > 0 && range != null && !range.startsWith("bytes " + have + "-")) throw new IOException("Content-Range " + range);
-            long length = h.getContentLengthLong(), total = code == 206 ? (whole > 0 ? whole : have + length) : length;
-            if (code == 200 && total > 0 && total < j.release.bytes / 2) throw new IOException("a page of " + total + " bytes, not macOS"); // a hotel's sign-in page
-            if (total <= 0) total = j.release.bytes;
-            try (InputStream in = h.getInputStream(); RandomAccessFile out = new RandomAccessFile(part, "rw")) {
-                byte[] buf = new byte[1 << 20];
-                long skip = code == 200 ? have : 0; // the whole file again: what is here already is read past, not thrown away
-                out.seek(have);
-                long last = 0, startBytes = have, t0 = System.currentTimeMillis(), synced = have;
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    check(c, j);
-                    int from = (int) Math.min(skip, n);
-                    skip -= from;
-                    out.write(buf, from, n - from);
-                    have += n - from;
-                    if (have - synced >= 256 << 20) {
-                        out.getFD().sync();
-                        synced = have;
-                        Properties p = read(c);
-                        if (!p.isEmpty()) {
-                            p.setProperty("synced", String.valueOf(synced));
-                            p.setProperty("boot", boot(c));
-                            write(c, p);
-                        }
-                    }
-                    long now = System.currentTimeMillis();
-                    if (now - last > 400) {
-                        double mbps = (have - startBytes) / 1048576.0 / Math.max(0.001, (now - t0) / 1000.0);
-                        int left = (int) Math.ceil((total - have) / 1048576.0 / Math.max(0.1, mbps) / 60);
-                        j.at(ST_DOWNLOAD, have / (double) total, c.getString(R.string.inst_download_detail, Ui.bytes(have), Ui.bytes(total),
-                            String.format(java.util.Locale.US, "%.1f", mbps)), left);
-                        last = now;
-                        if (now - t0 > 60_000) { // the speed of the last minute, not of an hour ago
-                            t0 = now - 30_000;
-                            startBytes = have - (long) (mbps * 1048576 * 30);
-                        }
-                    }
+        h.setRequestProperty("Range", "bytes=" + from + "-" + (to - 1));
+        return h;
+    }
+
+    static IOException unwanted(Context c, int code) {
+        String s = c.getString(R.string.err_server, code);
+        return code >= 400 && code < 500 && code != 408 && code != 425 && code != 429 ? new Refused(s) : new IOException(s);
+    }
+
+    /** Asks for what is missing and appends it; returns when the file is whole. */
+    private static void fetch(Context c, Job j, File part, Lines lines) throws Exception {
+        try (RandomAccessFile out = new RandomAccessFile(part, "rw")) {
+            Progress p = new Progress(c, j, out);
+            out.seek(p.have);
+            if (lines.fits(p.have)) while (lines.ready() > 0) p.add(lines.next(out::write), 0); // what came before the last connection was lost
+            HttpURLConnection h = ask(j, p.have, lines.endAt(p.have));
+            boolean many = false;
+            try {
+                int code = h.getResponseCode();
+                String range = h.getHeaderField("Content-Range"); // "bytes 5-9/10", or "bytes */10" with 416
+                long whole = -1;
+                if (range != null) try {
+                    whole = Long.parseLong(range.substring(range.lastIndexOf('/') + 1).trim());
+                } catch (NumberFormatException ignored) {
                 }
-                if (have < total) throw new IOException("the connection ended early");
+                if (code == 416) {
+                    if (whole < 0 || p.have == whole) return;
+                    if (p.have > whole) shortenTo(part, 0); // not a part of this image
+                    throw new IOException("416");
+                }
+                if (code != 200 && code != 206) throw unwanted(c, code);
+                if (code == 206) {
+                    if (range == null || !range.startsWith("bytes " + p.have + "-") || whole <= p.have) throw new IOException("Content-Range " + range);
+                    many = true;
+                    p.begin(whole);
+                    lines.begin(c, j, p.have, whole, h);
+                    try {
+                        while (p.have < whole) {
+                            check(c, j);
+                            p.add(lines.next(out::write), lines.waiting());
+                        }
+                    } finally {
+                        lines.end();
+                    }
+                } else {
+                    long total = h.getContentLengthLong();
+                    if (total > 0 && total < j.release.bytes / 2) throw new IOException("a page of " + total + " bytes, not macOS"); // a hotel's sign-in page
+                    if (total <= 0) total = j.release.bytes;
+                    p.begin(total);
+                    try (InputStream in = h.getInputStream()) {
+                        byte[] buf = new byte[1 << 20];
+                        long skip = p.have; // the whole file again: what is here already is read past, not thrown away
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            check(c, j);
+                            int from = (int) Math.min(skip, n);
+                            skip -= from;
+                            out.write(buf, from, n - from);
+                            p.add(n - from, 0);
+                        }
+                    }
+                    if (p.have < total) throw new IOException("the connection ended early");
+                }
                 out.getFD().sync();
+            } finally {
+                if (!many) h.disconnect();
             }
-        } finally {
-            h.disconnect();
+        }
+    }
+
+    /** How long the file is, what of it is surely on the disk, and what the screen says. */
+    private static final class Progress {
+        final Context c;
+        final Job j;
+        final RandomAccessFile out;
+        long have, synced, total, last, startBytes, t0;
+
+        Progress(Context c, Job j, RandomAccessFile out) throws IOException {
+            this.c = c;
+            this.j = j;
+            this.out = out;
+            have = synced = out.length();
+        }
+
+        void begin(long total) {
+            this.total = total;
+            startBytes = -1;
+        }
+
+        /** So many more bytes are in the file, and so many wait for their turn. */
+        void add(int n, long waiting) throws IOException {
+            have += n;
+            if (have - synced >= 256 << 20) {
+                out.getFD().sync();
+                synced = have;
+                Properties p = read(c);
+                if (!p.isEmpty()) {
+                    p.setProperty("synced", String.valueOf(synced));
+                    p.setProperty("boot", boot(c));
+                    write(c, p);
+                }
+            }
+            if (total <= 0) return;
+            long now = System.currentTimeMillis(), here = have + waiting;
+            if (startBytes < 0) {
+                startBytes = here;
+                t0 = now;
+            }
+            if (now - last <= 400) return;
+            double mbps = (here - startBytes) / 1048576.0 / Math.max(0.001, (now - t0) / 1000.0);
+            int left = (int) Math.ceil((total - here) / 1048576.0 / Math.max(0.1, mbps) / 60);
+            j.at(ST_DOWNLOAD, here / (double) total, c.getString(R.string.inst_download_detail, Ui.bytes(here), Ui.bytes(total),
+                String.format(java.util.Locale.US, "%.1f", mbps)), left);
+            last = now;
+            if (now - t0 > 60_000) { // the speed of the last minute, not of an hour ago
+                t0 = now - 30_000;
+                startBytes = here - (long) (mbps * 1048576 * 30);
+            }
         }
     }
 
