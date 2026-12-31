@@ -78,6 +78,7 @@ final class MacFace extends View {
     protected void onDraw(Canvas c) {
         if (unit <= 0) return;
         if (shader == null) makeShader();
+        p.setColor(0xff000000); // a shader is drawn with its alpha, and the last drawing may have left it clear
         c.save();
         c.translate(left, top);
         c.scale(unit, unit);

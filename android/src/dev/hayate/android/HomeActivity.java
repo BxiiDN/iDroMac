@@ -141,8 +141,7 @@ public final class HomeActivity extends Activity {
         resumed = true;
         refresh();
         lookAtSetups();
-        // The picture of a Mac just left is still being written.
-        if (running != null) root.postDelayed(lateLook, 900);
+        watch();
         if (!needsDriver) new Thread(() -> {
             if (!GpuDrivers.needsDriver(getApplicationContext())) return;
             runOnUiThread(() -> {
@@ -154,16 +153,27 @@ public final class HomeActivity extends Activity {
     }
 
     private long lookShown;
-    private final Runnable lateLook = () -> {
+    private final Runnable look = this::look;
+
+    /** While a Mac runs, it may be suspended, shut down or stop with this screen open, and the picture of one just left is
+     *  still being written. */
+    private void watch() {
+        root.removeCallbacks(look);
+        if (resumed && running != null) root.postDelayed(look, 900);
+    }
+
+    private void look() {
+        if (!resumed) return;
         Machines.Mac m = current();
-        if (resumed && m != null && LastLook.taken(m.dir) != lookShown) refresh();
-    };
+        if (!java.util.Objects.equals(running, Machines.running(this)) || m != null && LastLook.taken(m.dir) != lookShown) refresh();
+        watch();
+    }
 
     @Override
     protected void onPause() {
         super.onPause();
         resumed = false;
-        root.removeCallbacks(lateLook);
+        root.removeCallbacks(look);
         if (face != null) face.live(false);
     }
 
